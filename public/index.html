@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atelier d'invitations — Mariage</title>
+  <meta name="theme-color" content="#2a1a14">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💍</text></svg>">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/templates.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">A</span>
+      <div><strong>Atelier d'invitations</strong><small>Mariage</small></div>
+    </div>
+    <nav class="stepper" aria-label="Étapes">
+      <button type="button" data-step="1"><b>1</b><span>L'événement</span></button>
+      <i></i>
+      <button type="button" data-step="2"><b>2</b><span>Le modèle</span></button>
+      <i></i>
+      <button type="button" data-step="3"><b>3</b><span>Invités &amp; envoi</span></button>
+    </nav>
+    <div class="topbar-right">
+      <span class="save-status" id="saveStatus" aria-live="polite"></span>
+      <div class="account" id="accountBox">
+        <button type="button" class="account-btn" id="accountBtn" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+          <span id="accountPhone"></span>
+        </button>
+        <div class="account-menu" id="accountMenu" hidden>
+          <div class="account-menu-head">Connecté avec le<br><b id="accountMenuPhone"></b></div>
+          <button type="button" id="logoutBtn">Changer de numéro</button>
+          <button type="button" id="resetBtn" class="danger">Effacer les données de ce numéro</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================= CONNEXION PAR NUMÉRO ======================= -->
+  <section class="login" id="login" hidden>
+    <form class="login-card" id="loginForm" novalidate>
+      <span class="login-mark">A</span>
+      <h1>Bienvenue</h1>
+      <p>Saisissez votre numéro de téléphone pour accéder à votre espace d'invitations.</p>
+      <label>Numéro de téléphone
+        <input type="tel" id="loginPhone" inputmode="tel" autocomplete="tel" placeholder="+243 81 234 5678" required>
+      </label>
+      <p class="login-error" id="loginError" role="alert"></p>
+      <button type="submit" class="btn-primary big" id="loginBtn">Continuer</button>
+      <ul class="login-notes">
+        <li><b>Même numéro</b> : vous retrouvez votre mariage, vos photos et vos invités.</li>
+        <li><b>Nouveau numéro</b> : un nouvel espace vierge s'ouvre.</li>
+      </ul>
+    </form>
+  </section>
+
+  <main id="app" hidden>
+    <!-- ======================= ÉTAPE 1 : ÉVÉNEMENT ======================= -->
+    <section class="step" id="step-1">
+      <div class="split">
+        <div class="form-col">
+          <div class="step-head">
+            <h1>Les informations du mariage</h1>
+            <p>Renseignez-les une seule fois : elles seront reprises automatiquement dans chaque invitation. Tout est enregistré au fur et à mesure.</p>
+          </div>
+
+          <article class="card">
+            <header><h2>Photos</h2><span class="hint">Jusqu'à 6 photos · l'ordre compte</span></header>
+            <label class="dropzone" id="dropzone">
+              <input type="file" id="photoInput" accept="image/*" multiple hidden>
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 16l4.6-4.6a2 2 0 012.8 0L16 16m-2-2l1.6-1.6a2 2 0 012.8 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <strong>Glissez vos photos ici</strong>
+              <span>ou cliquez pour choisir · JPG, PNG, WEBP (optimisées automatiquement)</span>
+            </label>
+            <div class="photos" id="photoList"></div>
+            <p class="hint block">Photo 1 = couverture · Photo 2 = « Save the date » · Photo 3 = photo de fin. Cliquez sur une photo pour placer le point de cadrage (sur les visages).</p>
+          </article>
+
+          <article class="card">
+            <header><h2>Les mariés</h2></header>
+            <div class="grid2">
+              <fieldset>
+                <legend>Le marié</legend>
+                <label>Prénom<input data-field="groom.first" placeholder="Ex. Charis"></label>
+                <label>Nom<input data-field="groom.last" placeholder="Ex. TSHILOMBO"></label>
+              </fieldset>
+              <fieldset>
+                <legend>La mariée</legend>
+                <label>Prénom<input data-field="bride.first" placeholder="Ex. Agnès"></label>
+                <label>Nom<input data-field="bride.last" placeholder="Ex. MAKANDA"></label>
+              </fieldset>
+            </div>
+            <div class="grid2">
+              <label>Famille du marié<input data-field="famGroom" placeholder="Ex. TSHILOMBO"></label>
+              <label>Famille de la mariée<input data-field="famBride" placeholder="Ex. MAKANDA"></label>
+            </div>
+          </article>
+
+          <article class="card">
+            <header><h2>Date &amp; textes</h2></header>
+            <label class="w-50">Date du mariage<input type="date" data-field="date"></label>
+            <label>Phrase d'accroche<textarea rows="2" data-field="tagline"></textarea></label>
+            <label>Message d'invitation<textarea rows="4" data-field="message"></textarea></label>
+            <label>Message de fin<textarea rows="3" data-field="closing"></textarea></label>
+          </article>
+
+          <article class="card">
+            <header><h2>Programme</h2><span class="hint">Cérémonies, lieux, heures et adresses</span></header>
+            <div id="programme" class="programme"></div>
+            <button type="button" class="btn-ghost" id="addEventBtn">+ Ajouter un moment</button>
+          </article>
+
+          <article class="card">
+            <header><h2>Contacts &amp; dress code</h2></header>
+            <div class="grid2">
+              <label>Contact 1 (WhatsApp)<input data-field="contact1" placeholder="+243 898 563 348" inputmode="tel"></label>
+              <label>Contact 2 (optionnel)<input data-field="contact2" placeholder="+243 …" inputmode="tel"></label>
+            </div>
+            <div class="sublabel">Couleurs du dress code</div>
+            <div id="dresscode" class="dresscode"></div>
+            <button type="button" class="btn-ghost" id="addColorBtn">+ Ajouter une couleur</button>
+            <label>Précision (optionnel)<input data-field="dressNote" placeholder="Ex. : tenue de soirée exigée"></label>
+          </article>
+
+          <div class="step-actions">
+            <button type="button" class="btn-primary big" data-goto="2">Choisir un modèle d'invitation →</button>
+          </div>
+        </div>
+
+        <aside class="preview-col">
+          <div class="preview-head"><span>Aperçu en direct</span><select id="previewTpl1" class="mini-select" aria-label="Modèle de l'aperçu"></select></div>
+          <div class="phone"><div class="phone-screen" id="preview1"></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================= ÉTAPE 2 : MODÈLE ======================= -->
+    <section class="step" id="step-2" hidden>
+      <div class="step-head center">
+        <h1>Choisissez votre modèle</h1>
+        <p>Chaque modèle reprend déjà vos photos et vos informations. Survolez une carte pour la parcourir.</p>
+      </div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <!-- ======================= ÉTAPE 3 : INVITÉS ======================= -->
+    <section class="step" id="step-3" hidden>
+      <div class="split">
+        <div class="form-col">
+          <div class="step-head">
+            <h1>Créer une invitation</h1>
+            <p>Saisissez l'invité, vérifiez l'aperçu, puis envoyez-la sur WhatsApp en image ou en PDF.</p>
+          </div>
+
+          <article class="card" id="guestCard">
+            <header><h2 id="guestFormTitle">Nouvel invité</h2><button type="button" class="btn-link" id="newGuestBtn" hidden>+ Nouvel invité</button></header>
+            <div class="sublabel">Civilité</div>
+            <div class="chips" id="civilityChips" role="radiogroup" aria-label="Civilité"></div>
+            <label>Nom de l'invité<input id="gName" placeholder="Ex. : KABEYA Jean" autocomplete="off"></label>
+            <div class="grid3">
+              <label>Table<input id="gTable" placeholder="Ex. : Rose, 12…" autocomplete="off"></label>
+              <label>Places<input id="gSeats" type="number" min="1" max="50" placeholder="2"></label>
+              <label>WhatsApp de l'invité<input id="gPhone" placeholder="+243 …" inputmode="tel" autocomplete="off"></label>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn-primary" id="saveGuestBtn">Enregistrer l'invité</button>
+              <span class="hint" id="guestHint"></span>
+            </div>
+          </article>
+
+          <article class="card">
+            <header><h2>Invités <span class="count" id="guestCount">0</span></h2>
+              <input type="search" id="guestSearch" class="search" placeholder="Rechercher…">
+            </header>
+            <ul class="guest-list" id="guestList"></ul>
+            <details class="bulk">
+              <summary>Importer une liste d'invités</summary>
+              <p class="hint block">Une ligne par invité : <code>Civilité ; Nom ; Table ; Places ; Téléphone</code><br>Exemple : <code>Couple ; KABEYA ; Rose ; 2 ; +243 81 234 5678</code></p>
+              <textarea id="bulkInput" rows="5" placeholder="Mr ; MUKENDI Paul ; 4&#10;Couple ; KABEYA ; Rose ; 2 ; +243812345678&#10;Mlle ; NSIMBA Grâce"></textarea>
+              <button type="button" class="btn-ghost" id="bulkBtn">Importer</button>
+            </details>
+            <details class="bulk">
+              <summary>Message WhatsApp d'accompagnement</summary>
+              <p class="hint block">Variables : <code>{invité}</code> <code>{mariés}</code> <code>{date}</code> <code>{table}</code></p>
+              <textarea data-field="waMessage" rows="5"></textarea>
+            </details>
+          </article>
+        </div>
+
+        <aside class="preview-col">
+          <div class="preview-head"><span>Aperçu de l'invitation</span><select id="previewTpl3" class="mini-select" aria-label="Modèle"></select></div>
+          <div class="phone"><div class="phone-screen" id="preview3"></div></div>
+          <div class="share-bar">
+            <div class="seg" role="radiogroup" aria-label="Format">
+              <button type="button" data-format="image" class="on">Image</button>
+              <button type="button" data-format="pdf">PDF</button>
+            </div>
+            <button type="button" class="btn-ghost" id="downloadBtn" title="Télécharger">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Télécharger
+            </button>
+            <button type="button" class="btn-wa" id="shareBtn">
+              <svg viewBox="0 0 32 32" width="20" height="20" fill="currentColor"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.6L3 29l7-2.2c1.8 1 3.9 1.6 6 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm5.9 15.1c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.7-.5z"/></svg>
+              Partager sur WhatsApp
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Zone de rendu hors écran pour l'export -->
+  <div id="exportHost" aria-hidden="true"></div>
+
+  <!-- Fenêtres -->
+  <div class="overlay" id="busy" hidden><div class="busy-box"><span class="spinner"></span><p id="busyText">Préparation de l'invitation…</p></div></div>
+  <div class="overlay" id="readyModal" hidden>
+    <div class="modal">
+      <h3>Votre invitation est prête</h3>
+      <p id="readyText"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="readyClose">Fermer</button>
+        <button type="button" class="btn-wa" id="readyShare">Envoyer sur WhatsApp</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/vendor/modern-screenshot.js"></script>
+  <script src="/vendor/jspdf.js"></script>
+  <script src="/js/decor.js"></script>
+  <script src="/js/templates.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

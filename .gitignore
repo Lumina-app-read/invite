@@ -1,0 +1,15 @@
+# Dépendances
+node_modules/
+
+# Données locales (base SQLite, photos envoyées) — jamais dans le dépôt
+data/
+
+# Documents clients (photos et coordonnées personnelles)
+*.pdf
+
+# Outils locaux
+.claude/
+.vercel/
+.env
+.env.*
+*.log

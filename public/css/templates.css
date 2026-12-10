@@ -1,0 +1,315 @@
+/* ==========================================================================
+   Styles des modèles d'invitation (largeur fixe 600 px, exportés en x2)
+   ========================================================================== */
+.inv { width: 600px; position: relative; overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-feature-settings: "lnum" 1; }
+.inv, .inv *, .inv *::before, .inv *::after { box-sizing: border-box; margin: 0; padding: 0; }
+.inv img, .inv svg { display: block; }
+.inv b, .inv strong { font-weight: inherit; }
+.inv .ph-empty { display: flex; align-items: center; justify-content: center; background: repeating-linear-gradient(45deg, rgba(0,0,0,.06) 0 14px, rgba(0,0,0,.1) 14px 28px); color: rgba(0,0,0,.45); font: 600 13px Montserrat, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+.inv .ph-empty span { background: rgba(255,255,255,.7); padding: 8px 14px; border-radius: 4px; }
+.inv .is-placeholder { opacity: .4; }
+.inv .tear { position: absolute; left: 0; width: 100%; z-index: 3; filter: drop-shadow(0 4px 4px rgba(40,15,8,.22)); }
+.inv .tear-bottom { bottom: -44px; }
+.inv .tear-top { top: -44px; filter: drop-shadow(0 -4px 4px rgba(40,15,8,.22)); }
+
+/* --------------------------------------------------------------------------
+   1. CHOCOLAT FLORAL
+   -------------------------------------------------------------------------- */
+.t-choco { background: #f6ece4; color: #4a2218; font-family: Lora, Georgia, serif; }
+.t-choco .c-paper {
+  position: relative; z-index: 2;
+  background:
+    radial-gradient(ellipse 55% 35% at 78% 28%, rgba(205,150,140,.32), rgba(205,150,140,0) 70%),
+    radial-gradient(ellipse 50% 30% at 18% 78%, rgba(214,170,150,.3), rgba(214,170,150,0) 70%),
+    #f6ece4;
+}
+.t-choco .c-hero { position: relative; height: 880px; background: #4a2218; }
+.t-choco .c-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.t-choco .c-hero-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 430px; background: linear-gradient(to bottom, rgba(246,236,228,0) 0%, rgba(246,236,228,.6) 42%, rgba(246,236,228,.96) 80%, #f6ece4 100%); }
+.t-choco .c-bq { position: absolute; z-index: 4; }
+.t-choco .c-bq-l { left: -36px; bottom: -70px; }
+.t-choco .c-bq-r { right: -36px; bottom: -70px; }
+.t-choco .c-mono { position: absolute; left: 50%; bottom: 6px; width: 280px; height: 280px; transform: translateX(-50%); z-index: 3; }
+.t-choco .mono-ring { width: 100%; height: 100%; }
+.t-choco .c-mono-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Great Vibes', cursive; color: #4a2218; }
+.t-choco .c-mono-txt span { font-size: 128px; line-height: 1; }
+.t-choco .c-mono-txt span:first-child { transform: translate(6px, -26px); }
+.t-choco .c-mono-txt span:last-child { transform: translate(-6px, 30px); }
+.t-choco .c-mono-txt i { font-style: normal; font-size: 58px; position: relative; z-index: 1; }
+
+.t-choco .c-intro { padding: 34px 54px 96px; text-align: center; }
+.t-choco .c-tagline { font: italic 500 26px/1.2 'Cormorant Garamond', serif; color: #5a2c1f; }
+.t-choco .c-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px auto 30px; width: 270px; }
+.t-choco .c-divider span { flex: 1; height: 1.5px; background: #4a2218; }
+.t-choco .c-divider i { width: 16px; height: 15px; }
+.t-choco .c-divider i svg { width: 100%; height: 100%; }
+.t-choco .c-divider.wide { width: 450px; margin: 10px auto 20px; }
+.t-choco .c-guest-label { font: 600 12px Montserrat, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #8a5a44; margin-bottom: 14px; }
+.t-choco .c-guest { font-family: 'Playfair Display', serif; font-size: 42px; line-height: 1.12; color: #4a2218; }
+.t-choco .c-guest small { display: block; font: 600 21px Lora, serif; letter-spacing: .04em; margin-bottom: 6px; }
+.t-choco .c-guest strong { display: block; font-weight: 700; }
+.t-choco .c-rule { width: 450px; height: 3px; background: #4a2218; margin: 20px auto 28px; border-radius: 2px; }
+.t-choco .c-msg { font-size: 21px; line-height: 1.6; }
+.t-choco .c-names { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin-top: 30px; }
+.t-choco .c-name { display: flex; flex-direction: column; align-items: center; }
+.t-choco .c-script { font-family: 'Great Vibes', cursive; line-height: 1.05; color: #4a2218; white-space: nowrap; }
+.t-choco .c-last { font: 600 19px Lora, serif; letter-spacing: .06em; margin-top: -4px; }
+.t-choco .c-amp { font: 400 40px Lora, serif; margin-top: 40px; }
+.t-choco .c-families { font-size: 16px; line-height: 1.7; color: #7a4a36; }
+.t-choco .c-families b { color: #4a2218; font-weight: 600; letter-spacing: .06em; }
+
+.t-choco .c-std { position: relative; height: 780px; background: #4a2218; z-index: 1; }
+.t-choco .c-std-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.t-choco .c-std-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(74,34,24,.5) 0%, rgba(74,34,24,0) 22%, rgba(40,16,10,0) 42%, rgba(40,16,10,.55) 64%, rgba(40,16,10,.88) 100%); }
+.t-choco .c-std-title { position: absolute; left: 0; right: 0; bottom: 300px; text-align: center; font: 400 92px/1 'Great Vibes', cursive; color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,.4); }
+.t-choco .c-cal { position: absolute; left: 40px; right: 40px; bottom: 74px; text-align: center; color: #fff; }
+.t-choco .c-cal-month { font: 700 36px 'Playfair Display', serif; margin-bottom: 14px; text-shadow: 0 2px 10px rgba(0,0,0,.3); }
+.t-choco .c-cal-row { display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; }
+.t-choco .c-cal-row span { position: relative; height: 74px; display: flex; align-items: center; justify-content: center; font: 700 26px Lora, serif; opacity: .82; }
+.t-choco .c-cal-head span { height: auto; font: 600 16px Montserrat, sans-serif; letter-spacing: .1em; opacity: .75; margin-bottom: 4px; }
+.t-choco .c-cal-row span.sel { opacity: 1; }
+.t-choco .c-cal-row span.sel b { font-size: 34px; position: relative; z-index: 1; }
+.t-choco .c-cal-row span.sel i { position: absolute; width: 90px; height: 84px; left: 50%; top: 50%; transform: translate(-50%, -46%); }
+.t-choco .c-cal-row span.sel i svg { width: 100%; height: 100%; }
+
+.t-choco .c-prog { padding: 78px 40px 118px; text-align: center; }
+.t-choco .c-datelong { position: relative; font: 600 13px Montserrat, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #8a5a44; margin-bottom: 34px; }
+.t-choco .c-events { position: relative; display: flex; flex-wrap: wrap; justify-content: center; }
+.t-choco .c-ev { position: relative; width: 50%; padding: 0 16px 34px; display: flex; flex-direction: column; align-items: center; }
+.t-choco .c-ev:nth-child(odd):not(:last-child)::after { content: ''; position: absolute; right: -1px; top: 6px; bottom: 34px; width: 2px; background: rgba(74,34,24,.75); border-radius: 2px; }
+.t-choco .c-events.n1 .c-ev { width: 72%; }
+.t-choco .c-ev-ico { width: 80px; height: 80px; margin-bottom: 10px; }
+.t-choco .c-ev-ico svg, .t-choco .c-ev-clock svg { width: 100%; height: 100%; }
+.t-choco .c-ev h3 { font: 700 25px/1.15 'Playfair Display', serif; min-height: 58px; display: flex; align-items: center; justify-content: center; }
+.t-choco .c-ev-clock { width: 54px; height: 54px; margin: 16px 0 6px; }
+.t-choco .c-ev-time { font: 700 32px Lora, serif; }
+.t-choco .c-ev-venue { font: 500 24px/1.25 Lora, serif; margin-top: 18px; }
+.t-choco .c-ev-addr { display: flex; gap: 8px; text-align: left; margin-top: 16px; font-size: 16px; line-height: 1.45; }
+.t-choco .c-ev-addr i { flex: 0 0 26px; height: 30px; margin-top: 2px; }
+.t-choco .c-ev-addr i svg { width: 100%; height: 100%; }
+.t-choco .c-contact { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; font: 600 21px Lora, serif; margin-top: 4px; }
+.t-choco .c-contact span { display: flex; align-items: center; gap: 8px; }
+.t-choco .c-contact i { width: 26px; height: 26px; }
+.t-choco .c-contact i svg { width: 100%; height: 100%; }
+.t-choco .c-dress { position: relative; margin-top: 42px; }
+.t-choco .c-dress-title { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; color: #8a6a3a; }
+.t-choco .c-dress-title span { font: 400 32px 'Playfair Display', serif; letter-spacing: .14em; }
+.t-choco .c-dress-title em { font: 400 38px 'Great Vibes', cursive; margin-top: -12px; }
+.t-choco .c-swatches { display: flex; justify-content: center; gap: 24px; margin-top: 18px; }
+.t-choco .c-sw { display: flex; flex-direction: column; align-items: center; gap: 10px; font: 500 15px Lora, serif; }
+.t-choco .c-sw i {
+  width: 80px; height: 94px; border-radius: 50% 50% 46% 46% / 55% 55% 45% 45%;
+  background:
+    radial-gradient(ellipse at 30% 22%, rgba(255,255,255,.55), rgba(255,255,255,0) 38%),
+    linear-gradient(118deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.3) 46%, rgba(255,255,255,0) 60%),
+    linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 68%, #000));
+  box-shadow: 0 8px 16px rgba(74,34,24,.25), inset 0 0 0 1px rgba(0,0,0,.08);
+}
+.t-choco .c-dress-note { font-style: italic; font-size: 16px; margin-top: 14px; color: #7a4a36; }
+.t-choco .c-table { position: relative; margin: 42px auto 0; display: inline-flex; flex-direction: column; align-items: center; padding: 14px 48px 16px; background: rgba(74,34,24,.1); border: 1px solid rgba(74,34,24,.28); border-radius: 10px; }
+.t-choco .c-table-label { font: 700 26px 'Playfair Display', serif; }
+.t-choco .c-table strong { font: 400 48px/1.15 'Great Vibes', cursive; }
+.t-choco .c-table small { font: 600 12px Montserrat, sans-serif; letter-spacing: .14em; text-transform: uppercase; margin-top: 4px; color: #8a5a44; }
+
+.t-choco .c-final { position: relative; height: 840px; background: #a5694d; z-index: 1; }
+.t-choco .c-final-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.t-choco .c-final-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(110,58,38,0) 45%, rgba(110,58,38,.55) 66%, rgba(90,46,30,.94) 100%); }
+.t-choco .c-closing { position: absolute; left: 60px; right: 60px; bottom: 96px; text-align: center; color: #fff; font: italic 500 26px/1.25 'Cormorant Garamond', serif; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.t-choco .c-closing-line { display: block; width: 190px; height: 2px; background: #fff; margin: 0 auto 16px; border-radius: 2px; }
+.t-choco .c-closing i { display: block; width: 40px; height: 36px; margin: 14px auto 0; }
+.t-choco .c-closing i svg { width: 100%; height: 100%; }
+.t-choco .c-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 36px 16px; display: flex; justify-content: space-between; align-items: center; color: #fff; background: rgba(58,26,16,.72); }
+.t-choco .c-foot span { font: 400 34px 'Great Vibes', cursive; }
+.t-choco .c-foot b { font: 500 14px Montserrat, sans-serif; letter-spacing: .3em; }
+
+/* --------------------------------------------------------------------------
+   2. IVOIRE & OR
+   -------------------------------------------------------------------------- */
+.t-ivoire { background: #fbf6ec; color: #2f2a24; font-family: 'Cormorant Garamond', Georgia, serif; text-align: center; padding: 58px 50px 52px; }
+.t-ivoire .i-frame { position: absolute; inset: 16px; border: 1.5px solid #b08a4f; pointer-events: none; }
+.t-ivoire .i-frame-in { inset: 23px; border-width: .8px; }
+.t-ivoire .i-kicker { font: 500 13px Montserrat, sans-serif; letter-spacing: .44em; text-transform: uppercase; color: #b08a4f; margin: 6px 0 10px; }
+.t-ivoire .flourish { margin: 0 auto; }
+.t-ivoire .i-arch { position: relative; width: 400px; height: 520px; margin: 34px auto 0; }
+.t-ivoire .i-arch-line { position: absolute; inset: -12px; border: 1.5px solid #b08a4f; border-radius: 212px 212px 6px 6px; }
+.t-ivoire .i-arch-photo { position: absolute; inset: 0; border-radius: 200px 200px 3px 3px; overflow: hidden; background: #e9dfcc; }
+.t-ivoire .i-arch-img { width: 100%; height: 100%; object-fit: cover; }
+.t-ivoire .i-names { margin-top: 36px; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.t-ivoire .i-script { font-family: 'Pinyon Script', cursive; color: #8e6a35; white-space: nowrap; }
+.t-ivoire .i-amp { font: italic 400 34px 'Cormorant Garamond', serif; color: #b08a4f; margin: -6px 0; }
+.t-ivoire .i-lasts { font: 500 14px Montserrat, sans-serif; letter-spacing: .34em; color: #6d5f4e; margin-top: 18px; }
+.t-ivoire .i-lasts i { color: #b08a4f; font-style: normal; margin: 0 6px; }
+.t-ivoire .i-families { font: italic 400 21px/1.55 'Cormorant Garamond', serif; margin-top: 30px; color: #4a4137; }
+.t-ivoire .i-families b { font-style: normal; font-weight: 600; letter-spacing: .08em; font-size: 18px; color: #2f2a24; }
+.t-ivoire .i-date { display: flex; align-items: center; justify-content: center; margin: 36px auto 0; width: 430px; }
+.t-ivoire .i-date-side { flex: 1; border-top: 1px solid #b08a4f; border-bottom: 1px solid #b08a4f; padding: 11px 0; font: 500 14px Montserrat, sans-serif; letter-spacing: .3em; color: #4a4137; }
+.t-ivoire .i-date-mid { padding: 0 22px; display: flex; flex-direction: column; align-items: center; }
+.t-ivoire .i-date-mid small { font: 600 12px Montserrat, sans-serif; letter-spacing: .35em; color: #b08a4f; }
+.t-ivoire .i-date-mid strong { font: 400 72px/1 Lora, serif; color: #2f2a24; }
+.t-ivoire .i-guest { margin-top: 46px; }
+.t-ivoire .i-guest-label { font: italic 400 22px 'Cormorant Garamond', serif; color: #6d5f4e; margin-bottom: 10px; }
+.t-ivoire .i-guest-name { font-size: 44px; line-height: 1.1; color: #2f2a24; margin-bottom: 14px; }
+.t-ivoire .i-guest-name small { display: block; font: 500 13px Montserrat, sans-serif; letter-spacing: .42em; text-transform: uppercase; color: #b08a4f; margin-bottom: 8px; }
+.t-ivoire .i-guest-name strong { display: block; font-weight: 600; letter-spacing: .03em; }
+.t-ivoire .i-msg { font-size: 22px; line-height: 1.55; margin: 30px 8px 0; color: #3e362d; }
+.t-ivoire .i-tagline { font: italic 500 21px/1.4 'Cormorant Garamond', serif; color: #8e6a35; margin-top: 18px; }
+.t-ivoire .i-h2 { font: 500 13px Montserrat, sans-serif; letter-spacing: .44em; text-transform: uppercase; color: #b08a4f; display: flex; align-items: center; gap: 16px; justify-content: center; }
+.t-ivoire .i-h2::before, .t-ivoire .i-h2::after { content: ''; width: 60px; height: 1px; background: #b08a4f; }
+.t-ivoire .i-prog { margin-top: 54px; }
+.t-ivoire .i-timeline { position: relative; margin-top: 34px; }
+.t-ivoire .i-timeline::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 10px; width: 1px; background: linear-gradient(#b08a4f, rgba(176,138,79,.15)); }
+.t-ivoire .i-ev { position: relative; width: 50%; padding: 6px 40px 34px; }
+.t-ivoire .i-ev:nth-child(odd) { margin-right: 50%; text-align: right; }
+.t-ivoire .i-ev:nth-child(even) { margin-left: 50%; text-align: left; }
+.t-ivoire .i-ev-dot { position: absolute; top: 0; width: 50px; height: 50px; border-radius: 50%; background: #fbf6ec; border: 1px solid #b08a4f; color: #8e6a35; padding: 10px; }
+.t-ivoire .i-ev-dot svg { width: 100%; height: 100%; }
+.t-ivoire .i-ev:nth-child(odd) .i-ev-dot { right: -25px; }
+.t-ivoire .i-ev:nth-child(even) .i-ev-dot { left: -25px; }
+.t-ivoire .i-ev-time { font: 500 28px/1 Lora, serif; color: #8e6a35; }
+.t-ivoire .i-ev h3 { font: 600 13px/1.5 Montserrat, sans-serif; letter-spacing: .18em; text-transform: uppercase; margin: 8px 0; color: #2f2a24; }
+.t-ivoire .i-ev-venue { font: 600 21px/1.25 'Cormorant Garamond', serif; }
+.t-ivoire .i-ev-addr { font: italic 400 17px/1.4 'Cormorant Garamond', serif; color: #6d5f4e; margin-top: 4px; }
+.t-ivoire .i-duo { position: relative; height: 410px; margin-top: 26px; }
+.t-ivoire .i-duo-a, .t-ivoire .i-duo-b { position: absolute; padding: 10px; background: #fff; box-shadow: 0 12px 26px rgba(60,40,10,.18); }
+.t-ivoire .i-duo-a { left: 6px; top: 0; width: 270px; height: 350px; transform: rotate(-3deg); }
+.t-ivoire .i-duo-b { right: 6px; top: 46px; width: 262px; height: 340px; transform: rotate(3deg); }
+.t-ivoire .i-duo-img { width: 100%; height: 100%; object-fit: cover; }
+.t-ivoire .i-dress { margin-top: 40px; }
+.t-ivoire .i-swatches { display: flex; justify-content: center; gap: 28px; margin-top: 24px; }
+.t-ivoire .i-swatches div { display: flex; flex-direction: column; align-items: center; gap: 12px; font: 500 12px Montserrat, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #4a4137; }
+.t-ivoire .i-swatches i { width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.45), rgba(255,255,255,0) 45%), var(--c); box-shadow: 0 0 0 4px #fbf6ec, 0 0 0 5px #b08a4f; }
+.t-ivoire .i-note { font: italic 400 18px 'Cormorant Garamond', serif; margin-top: 16px; color: #6d5f4e; }
+.t-ivoire .i-table { margin: 48px auto 0; width: 310px; padding: 18px 20px; border: 1px solid #b08a4f; outline: 1px solid #b08a4f; outline-offset: 5px; display: flex; flex-direction: column; align-items: center; }
+.t-ivoire .i-table span { font: 500 12px Montserrat, sans-serif; letter-spacing: .42em; text-transform: uppercase; color: #b08a4f; }
+.t-ivoire .i-table strong { font: 400 54px/1.2 'Pinyon Script', cursive; color: #8e6a35; }
+.t-ivoire .i-table small { font: italic 400 18px 'Cormorant Garamond', serif; color: #6d5f4e; }
+.t-ivoire .i-contact { margin-top: 38px; font-size: 18px; }
+.t-ivoire .i-contact span { display: block; font: 500 12px Montserrat, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: #b08a4f; margin-bottom: 8px; }
+.t-ivoire .i-contact b { font-weight: 600; font-size: 22px; }
+.t-ivoire .i-contact i { margin: 0 12px; color: #b08a4f; font-style: normal; }
+.t-ivoire .i-closing { font: italic 500 23px/1.45 'Cormorant Garamond', serif; margin-top: 34px; color: #3e362d; }
+.t-ivoire .i-foot { margin-top: 26px; }
+.t-ivoire .i-mono { font: 400 58px/1.1 'Pinyon Script', cursive; color: #8e6a35; }
+.t-ivoire .i-mono i { font: italic 400 28px 'Cormorant Garamond', serif; margin: 0 6px; }
+.t-ivoire .i-foot span { font: 500 12px Montserrat, sans-serif; letter-spacing: .42em; color: #6d5f4e; }
+
+/* --------------------------------------------------------------------------
+   3. ÉMERAUDE ROYALE
+   -------------------------------------------------------------------------- */
+.t-emeraude {
+  background:
+    radial-gradient(ellipse 80% 30% at 50% 0%, #1a5c43 0%, rgba(26,92,67,0) 70%),
+    radial-gradient(ellipse 80% 25% at 50% 100%, #165340 0%, rgba(22,83,64,0) 70%),
+    #0d3a2b;
+  color: #f3ead8; font-family: 'Playfair Display', Georgia, serif; text-align: center; padding: 46px 44px 40px;
+}
+.t-emeraude .e-border { position: absolute; inset: 14px; border: 1px solid rgba(216,182,110,.75); pointer-events: none; }
+.t-emeraude .e-border::after { content: ''; position: absolute; inset: 5px; border: .5px solid rgba(216,182,110,.45); }
+.t-emeraude .deco-fan { margin: 0 auto; }
+.t-emeraude .e-kicker { font: 500 13px Montserrat, sans-serif; letter-spacing: .5em; text-transform: uppercase; color: #d8b66e; margin-top: 18px; }
+.t-emeraude .e-names { display: flex; flex-direction: column; align-items: center; line-height: 1.02; margin-top: 12px; font-family: 'Great Vibes', cursive; color: #e7c983; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.t-emeraude .e-names span { white-space: nowrap; }
+.t-emeraude .e-names i { font: italic 400 34px 'Playfair Display', serif; color: #f3ead8; margin: -4px 0; }
+.t-emeraude .e-lasts { font: 500 14px Montserrat, sans-serif; letter-spacing: .32em; margin-top: 14px; }
+.t-emeraude .e-lasts b { color: #d8b66e; font-size: 10px; margin: 0 8px; vertical-align: 2px; }
+.t-emeraude .e-photo { position: relative; width: 440px; height: 560px; margin: 36px auto 0; }
+.t-emeraude .e-photo-in { position: absolute; inset: 22px; overflow: hidden; background: #1a4a3a; clip-path: polygon(30px 0, calc(100% - 30px) 0, 100% 30px, 100% calc(100% - 30px), calc(100% - 30px) 100%, 30px 100%, 0 calc(100% - 30px), 0 30px); }
+.t-emeraude .e-photo-img { width: 100%; height: 100%; object-fit: cover; }
+.t-emeraude .e-photo-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.t-emeraude .e-date { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 30px; }
+.t-emeraude .e-date small { font: 500 13px Montserrat, sans-serif; letter-spacing: .4em; color: #d8b66e; }
+.t-emeraude .e-date-n { display: flex; align-items: center; gap: 16px; font: 400 44px Lora, serif; color: #f3ead8; }
+.t-emeraude .e-date-n i { font-size: 13px; color: #d8b66e; font-style: normal; }
+.t-emeraude .e-ticket { margin: 44px auto 0; width: 450px; padding: 26px 26px 24px; border: 1px solid #d8b66e; background: rgba(216,182,110,.06); box-shadow: inset 0 0 0 5px #0d3a2b, inset 0 0 0 6px rgba(216,182,110,.5); }
+.t-emeraude .e-ticket-label { font: 500 12px Montserrat, sans-serif; letter-spacing: .42em; text-transform: uppercase; color: #d8b66e; }
+.t-emeraude .e-guest-name { margin-top: 12px; font-size: 40px; line-height: 1.15; color: #fff; }
+.t-emeraude .e-guest-name small { display: block; font: italic 400 23px 'Playfair Display', serif; color: #e7c983; margin-bottom: 4px; }
+.t-emeraude .e-guest-name strong { display: block; font-weight: 600; }
+.t-emeraude .e-tagline { font: italic 400 22px/1.4 'Playfair Display', serif; color: #e7c983; margin-top: 36px; }
+.t-emeraude .e-msg { font: 400 19px/1.65 Lora, serif; margin: 20px 6px 0; color: #e9e2d2; }
+.t-emeraude .e-families { font: 500 13px/1.6 Montserrat, sans-serif; letter-spacing: .2em; text-transform: uppercase; margin-top: 22px; color: #cdbf9f; }
+.t-emeraude .e-families b { color: #d8b66e; font-weight: 600; }
+.t-emeraude .e-prog { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 46px; }
+.t-emeraude .e-ev { position: relative; width: calc(50% - 9px); padding: 28px 16px 24px; border: 1px solid rgba(216,182,110,.75); background: rgba(255,255,255,.03); }
+.t-emeraude .e-ev::before { content: ''; position: absolute; left: 50%; top: -6px; width: 10px; height: 10px; background: #d8b66e; transform: translateX(-50%) rotate(45deg); }
+.t-emeraude .e-prog.n1 .e-ev { width: 72%; }
+.t-emeraude .e-ev-ico { width: 54px; height: 54px; margin: 0 auto 12px; color: #d8b66e; }
+.t-emeraude .e-ev-ico svg { width: 100%; height: 100%; }
+.t-emeraude .e-ev h3 { font: 600 21px/1.25 'Playfair Display', serif; color: #fff; min-height: 52px; display: flex; align-items: center; justify-content: center; }
+.t-emeraude .e-ev-time { font: 400 34px Lora, serif; color: #e7c983; margin-top: 8px; }
+.t-emeraude .e-ev-venue { font: 600 18px/1.3 Lora, serif; margin-top: 12px; }
+.t-emeraude .e-ev-addr { font: 400 15px/1.5 Lora, serif; color: #cdbf9f; margin-top: 8px; }
+.t-emeraude .e-wide { position: relative; height: 540px; margin: 46px -44px 0; }
+.t-emeraude .e-wide-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.t-emeraude .e-wide-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, #0d3a2b 0%, rgba(13,58,43,0) 22%, rgba(13,58,43,0) 45%, rgba(13,58,43,.85) 82%, #0d3a2b 100%); }
+.t-emeraude .e-closing { position: absolute; left: 60px; right: 60px; bottom: 36px; font: italic 400 24px/1.45 'Playfair Display', serif; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+.t-emeraude .e-bottom { margin-top: 26px; }
+.t-emeraude .e-dress h2 { font: 500 13px Montserrat, sans-serif; letter-spacing: .45em; text-transform: uppercase; color: #d8b66e; }
+.t-emeraude .e-swatches { display: flex; justify-content: center; gap: 28px; margin-top: 22px; }
+.t-emeraude .e-swatches div { display: flex; flex-direction: column; align-items: center; gap: 12px; font: 500 12px Montserrat, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.t-emeraude .e-swatches i { width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.4), rgba(255,255,255,0) 45%), var(--c); box-shadow: 0 0 0 3px #0d3a2b, 0 0 0 4px #d8b66e; }
+.t-emeraude .e-dress p { font: italic 400 17px Lora, serif; color: #cdbf9f; margin-top: 14px; }
+.t-emeraude .e-table { position: relative; margin: 40px auto 0; width: 290px; padding: 18px 24px; background: linear-gradient(135deg, #ecd08f, #b98f48); color: #0d3a2b; }
+.t-emeraude .e-table::before, .t-emeraude .e-table::after { content: ''; position: absolute; top: 50%; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: #0d3a2b; }
+.t-emeraude .e-table::before { left: -12px; }
+.t-emeraude .e-table::after { right: -12px; }
+.t-emeraude .e-table span { font: 600 12px Montserrat, sans-serif; letter-spacing: .42em; text-transform: uppercase; }
+.t-emeraude .e-table strong { display: block; font: 700 42px/1.15 'Playfair Display', serif; }
+.t-emeraude .e-table small { display: block; font: 600 12px Montserrat, sans-serif; letter-spacing: .1em; }
+.t-emeraude .e-table .is-placeholder { opacity: .5; }
+.t-emeraude .e-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; margin-top: 32px; font: 500 19px Lora, serif; }
+.t-emeraude .e-contact span { display: flex; gap: 8px; align-items: center; }
+.t-emeraude .e-contact i { width: 22px; height: 22px; color: #d8b66e; }
+.t-emeraude .e-contact i svg { width: 100%; height: 100%; }
+.t-emeraude .e-bottom .deco-fan { margin-top: 30px; }
+.t-emeraude .e-foot { font: 400 46px 'Great Vibes', cursive; color: #e7c983; margin-top: 4px; }
+.t-emeraude .e-foot i { font: italic 400 26px 'Playfair Display', serif; }
+
+/* --------------------------------------------------------------------------
+   4. MODERNE ÉDITORIAL
+   -------------------------------------------------------------------------- */
+.t-moderne { background: #faf7f2; color: #141414; font-family: Montserrat, Arial, sans-serif; }
+.t-moderne .m-cover { position: relative; height: 820px; background: #2a2a2a; }
+.t-moderne .m-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.t-moderne .m-cover-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 48%, rgba(0,0,0,.72) 100%); }
+.t-moderne .m-cover-top { position: absolute; top: 28px; left: 32px; right: 32px; display: flex; justify-content: space-between; font: 600 12px Montserrat, sans-serif; letter-spacing: .35em; text-transform: uppercase; color: #fff; border-bottom: 1px solid rgba(255,255,255,.7); padding-bottom: 12px; }
+.t-moderne .m-cover-names { position: absolute; left: 32px; right: 32px; bottom: 38px; color: #fff; font-family: 'Playfair Display', serif; line-height: .98; display: flex; flex-direction: column; }
+.t-moderne .m-cover-names span { white-space: nowrap; }
+.t-moderne .m-cover-names span:last-child { font-style: italic; padding-left: 60px; }
+.t-moderne .m-cover-names i { color: #e9d2b5; }
+.t-moderne .m-guest { padding: 52px 40px 0; }
+.t-moderne .m-label { font: 600 11px Montserrat, sans-serif; letter-spacing: .4em; text-transform: uppercase; color: #a7835f; margin-bottom: 12px; }
+.t-moderne .m-guest-name { font-size: 48px; line-height: 1.04; }
+.t-moderne .m-guest-name small { display: block; font: italic 400 25px 'Playfair Display', serif; color: #555; margin-bottom: 6px; }
+.t-moderne .m-guest-name strong { display: block; font-weight: 700; text-transform: uppercase; letter-spacing: -.01em; }
+.t-moderne .m-msg { padding: 28px 40px 0; font: 400 21px/1.55 'Playfair Display', serif; color: #2b2b2b; }
+.t-moderne .m-families { padding: 18px 40px 0; font: 600 12px Montserrat, sans-serif; letter-spacing: .3em; color: #a7835f; }
+.t-moderne .m-date { margin: 42px 40px 0; border-top: 2px solid #141414; border-bottom: 1px solid #141414; display: flex; align-items: center; gap: 26px; padding: 10px 0; }
+.t-moderne .m-date strong { font: 200 150px/1 Montserrat, sans-serif; letter-spacing: -.05em; }
+.t-moderne .m-date div { display: flex; flex-direction: column; gap: 4px; }
+.t-moderne .m-date span { font: 700 26px Montserrat, sans-serif; letter-spacing: .12em; }
+.t-moderne .m-date em { font: italic 400 24px 'Playfair Display', serif; color: #a7835f; }
+.t-moderne .m-prog { padding: 14px 40px 0; }
+.t-moderne .m-ev { display: grid; grid-template-columns: 56px 1fr auto; gap: 16px; padding: 24px 0; border-bottom: 1px solid #d8d0c4; align-items: start; }
+.t-moderne .m-ev-n { font: 300 34px/1 Montserrat, sans-serif; color: #a7835f; }
+.t-moderne .m-ev h3 { font: 700 17px/1.3 Montserrat, sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+.t-moderne .m-ev-venue { font: italic 400 21px/1.3 'Playfair Display', serif; margin-top: 6px; }
+.t-moderne .m-ev-addr { font: 400 14px/1.55 Montserrat, sans-serif; color: #555; margin-top: 6px; }
+.t-moderne .m-ev-time { font: 600 30px/1 Montserrat, sans-serif; letter-spacing: -.02em; }
+.t-moderne .m-duo { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; padding: 42px 40px 0; align-items: start; }
+.t-moderne .m-duo > div { height: 420px; overflow: hidden; background: #e8e2d8; }
+.t-moderne .m-duo > div:nth-child(2) { margin-top: 60px; height: 360px; }
+.t-moderne .m-duo-img { width: 100%; height: 100%; object-fit: cover; }
+.t-moderne .m-tagline { grid-column: 1 / -1; font: italic 400 24px/1.35 'Playfair Display', serif; margin-top: 14px; text-align: right; }
+.t-moderne .m-info { display: grid; grid-template-columns: 1fr auto; gap: 24px; padding: 42px 40px 0; align-items: stretch; }
+.t-moderne .m-swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.t-moderne .m-swatches div { display: flex; flex-direction: column; gap: 8px; font: 600 10px Montserrat, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+.t-moderne .m-swatches i { width: 62px; height: 84px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+.t-moderne .m-dress p { font: italic 400 16px 'Playfair Display', serif; margin-top: 12px; color: #555; }
+.t-moderne .m-table { background: #141414; color: #faf7f2; padding: 22px 26px; display: flex; flex-direction: column; justify-content: center; min-width: 180px; max-width: 260px; }
+.t-moderne .m-table span { font: 600 11px Montserrat, sans-serif; letter-spacing: .4em; text-transform: uppercase; color: #d6b996; }
+.t-moderne .m-table strong { font-weight: 700; line-height: 1.05; margin-top: 8px; word-break: break-word; }
+.t-moderne .m-table small { font: 400 12px Montserrat, sans-serif; margin-top: 10px; color: #ccc; }
+.t-moderne .m-closing { padding: 42px 40px 0; font: italic 400 26px/1.4 'Playfair Display', serif; }
+.t-moderne .m-foot { margin-top: 42px; background: #141414; color: #faf7f2; padding: 22px 40px; display: flex; justify-content: space-between; align-items: center; font: 600 11px Montserrat, sans-serif; letter-spacing: .22em; text-transform: uppercase; }
+.t-moderne .m-foot span:first-child { font: italic 400 24px 'Playfair Display', serif; letter-spacing: 0; text-transform: none; }
