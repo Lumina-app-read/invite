@@ -16,7 +16,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 400 15px/1.5 Montserrat, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { overflow-x: clip; background: var(--bg); color: var(--ink); font: 400 15px/1.5 Montserrat, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 
@@ -73,6 +73,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 28px 28px 80px; }
 .step-head p { margin: 0; color: var(--muted); }
 
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 36px; align-items: start; }
+.split > * { min-width: 0; } /* un texte long (nom d'invité…) ne doit jamais élargir la page */
 .preview-col { position: sticky; top: 86px; }
 
 /* --- Cartes & formulaires --------------------------------------------------- */
@@ -177,12 +178,12 @@ code { background: #f2e9df; padding: 1px 5px; border-radius: 4px; font-size: 12p
 .count { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 20px; background: #efe5da; font: 600 12px Montserrat, sans-serif; color: var(--accent); }
 .search { width: 180px; margin: 0; padding: 7px 11px; font-size: 13.5px; }
 .guest-list { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; }
-.guest-list li { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-bottom: 1px solid #f0e8df; border-radius: 8px; cursor: pointer; }
+.guest-list li { min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-bottom: 1px solid #f0e8df; border-radius: 8px; cursor: pointer; }
 .guest-list li:hover { background: #fbf6f0; }
 .guest-list li.active { background: #f6ede3; }
 .guest-list .avatar { flex: 0 0 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #efe3d6; color: var(--accent); font: 600 14px 'Playfair Display', serif; }
 .guest-list .info { flex: 1; min-width: 0; }
-.guest-list .info strong { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guest-list .info strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-weight: 600; line-height: 1.3; overflow: hidden; overflow-wrap: anywhere; }
 .guest-list .info small { color: var(--muted); font-size: 12px; }
 .badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; background: #f1e9df; color: var(--muted); white-space: nowrap; }
 .badge.sent { background: #e2f5ea; color: #157a40; }
@@ -216,7 +217,7 @@ code { background: #f2e9df; padding: 1px 5px; border-radius: 4px; font-size: 12p
   .save-status { display: none; }
   .stepper i { width: 14px; }
   .stepper button { white-space: nowrap; padding: 6px 8px; }
-  .split { grid-template-columns: 1fr; }
+  .split { grid-template-columns: minmax(0, 1fr); }
   .preview-col { position: static; order: -1; }
   #step-1 .preview-col { order: 2; }
   .phone-screen { height: 620px; }
@@ -250,3 +251,16 @@ code { background: #f2e9df; padding: 1px 5px; border-radius: 4px; font-size: 12p
 }
 
 #addColorBtn, #addEventBtn { margin-bottom: 16px; }
+
+/* --- Très petits écrans -------------------------------------------------------- */
+@media (max-width: 480px) {
+  .btn-primary.big { white-space: normal; width: 100%; text-align: center; }
+  .guest-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 6px; padding: 10px 4px; }
+  .guest-list .avatar { display: none; }
+  .guest-list .info { grid-column: 1; grid-row: 1; }
+  .guest-list .badge { grid-column: 1; grid-row: 2; justify-self: start; }
+  .guest-list .actions { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .card > header { flex-wrap: wrap; }
+  .search { width: 100%; }
+  .share-bar .btn-wa { width: 100%; }
+}
