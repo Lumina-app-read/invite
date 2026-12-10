@@ -10,8 +10,19 @@
   const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
   const MAX_PHOTOS = 6;
+  const MAX_COLORS = 6;
   const CIVS = ['Mr', 'Mme', 'Mlle', 'Couple', 'Famille', 'Dr', 'Pasteur', 'Autre'];
   const ROLES = ['Couverture', 'Save the date', 'Photo de fin'];
+
+  // Couleurs du dress code proposées par défaut (modifiables, supprimables)
+  function defaultDress() {
+    return [
+      { id: uid(), name: 'Vert', color: '#1f4d3a' },
+      { id: uid(), name: 'Blanc', color: '#f3f1ec' },
+      { id: uid(), name: 'Noir', color: '#141414' },
+      { id: uid(), name: 'Rose', color: '#e8a1b4' },
+    ];
+  }
 
   // Point de départ d'un nouvel espace : champs vides, textes types modifiables
   const DEFAULT_EVENT = {
@@ -29,7 +40,8 @@
     ],
     contact1: '',
     contact2: '',
-    dresscode: [],
+    dresscode: defaultDress(),
+    dressDefaults: true,
     dressNote: '',
     waMessage: "Bonjour {invité},\n\nC'est avec une immense joie que {mariés} vous invitent à célébrer leur mariage le {date}.\n\nVous trouverez ci-joint votre invitation personnelle.\nAu plaisir de partager ce jour avec vous !",
   };
@@ -176,7 +188,7 @@
       eventChanged();
     });
     $('#addColorBtn').addEventListener('click', () => {
-      if (state.event.dresscode.length >= 5) return toast('5 couleurs maximum');
+      if (state.event.dresscode.length >= MAX_COLORS) return toast(`${MAX_COLORS} couleurs maximum`);
       state.event.dresscode.push({ id: uid(), name: '', color: '#b08a4f' });
       renderDress();
       eventChanged();
@@ -780,12 +792,19 @@
     state.event.bride = Object.assign({ first: '', last: '' }, state.event.bride);
     state.event.programme = state.event.programme || [];
     state.event.dresscode = state.event.dresscode || [];
+    // Espaces créés avant l'ajout des couleurs par défaut : on les propose une fois
+    let upgraded = false;
+    if (!state.event.dressDefaults) {
+      if (!state.event.dresscode.length) state.event.dresscode = defaultDress();
+      state.event.dressDefaults = true;
+      upgraded = true;
+    }
     state.template = Templates.list.some(t => t.id === data.template) ? data.template : 'chocolat';
     state.photos = data.photos || [];
     state.guests = data.guests || [];
     state.format = localStorage.getItem('atelier.format') === 'pdf' ? 'pdf' : 'image';
     $$('.seg button').forEach(x => x.classList.toggle('on', x.dataset.format === state.format));
-    if (fresh) await api('PUT', '/api/event', { event: state.event });
+    if (fresh || upgraded) await api('PUT', '/api/event', { event: state.event });
     setSaveStatus(fresh ? 'Nouvel espace' : 'Données restaurées', true);
 
     bindAccount();

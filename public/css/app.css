@@ -248,3 +248,5 @@ code { background: #f2e9df; padding: 1px 5px; border-radius: 4px; font-size: 12p
   .step-head h1 { font-size: 24px; }
   .search { width: 130px; }
 }
+
+#addColorBtn, #addEventBtn { margin-bottom: 16px; }
