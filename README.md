@@ -9,7 +9,7 @@ npm install
 npm start
 ```
 
-Puis ouvrir **http://localhost:3000**. Node.js 22.13 ou plus récent est requis (SQLite est intégré à Node, rien d'autre à installer).
+Puis ouvrir **http://localhost:3000**. Node.js 22.13 ou plus récent est requis.
 
 ## Connexion par numéro
 
@@ -28,7 +28,8 @@ Les formats `0812345678`, `+243 81 234 5678` et `00243…` désignent le même c
 
 ## Données
 
-- Base SQLite locale légère : `data/invitations.db` (comptes, sessions, mariages, invités) ; photos dans `data/uploads/`.
+- En local : fichier SQLite `data/invitations.db` (comptes, sessions, mariages, invités) et photos dans `data/uploads/`.
+- En ligne : base Turso et photos Vercel Blob (voir plus bas).
 - Chaque numéro ne voit que ses propres données.
 
 ## Partage WhatsApp
@@ -38,16 +39,18 @@ Les formats `0812345678`, `+243 81 234 5678` et `00243…` désignent le même c
 - Les numéros locaux commençant par 0 sont convertis avec l'indicatif de la RDC (+243).
 - Le partage direct du fichier sur téléphone exige HTTPS (ou localhost). Via l'adresse réseau local en `http://`, l'application bascule sur le mode « téléchargement + ouverture de WhatsApp ».
 
-## Déploiement sur Railway
+## Déploiement sur Vercel (gratuit)
 
-1. Sur [railway.com](https://railway.com) : **New Project → Deploy from GitHub repo →** choisir `Lumina-app-read/invite`.
-2. Dans le service créé : **clic droit → Attach Volume** (ou `Ctrl/Cmd + K` → *Volume*), point de montage **`/data`**.
-   L'application détecte le volume automatiquement (`RAILWAY_VOLUME_MOUNT_PATH`) : base SQLite et photos y sont stockées et survivent aux redéploiements.
-3. **Settings → Networking → Generate Domain** pour obtenir l'adresse publique en HTTPS.
-4. Chaque `git push` sur `main` redéploie automatiquement.
+En ligne, l'application stocke la base sur **Turso** (SQLite hébergé) et les photos sur **Vercel Blob**.
 
-Configuration incluse : `railway.json` (commande de démarrage, vérification de santé `/healthz`, redémarrage en cas d'échec) et `.node-version` (Node 22).
-Garder **une seule instance** (pas de réplicas) : la base SQLite est un fichier sur le volume.
+1. **Vercel → Add New… → Project →** importer `Lumina-app-read/invite` → **Deploy** (aucun réglage à changer).
+2. **Base de données** : onglet **Storage → Create Database → Turso** (Marketplace), puis la relier au projet.
+   Vercel ajoute alors `TURSO_DATABASE_URL` et `TURSO_AUTH_TOKEN`.
+   Sans l'intégration : créer une base sur turso.tech et ajouter ces deux variables dans **Settings → Environment Variables**.
+3. **Photos** : onglet **Storage → Create → Blob**, relié au projet. Vercel ajoute `BLOB_READ_WRITE_TOKEN`.
+4. **Deployments → Redeploy** pour prendre en compte les variables.
+5. Vérifier `https://<votre-projet>.vercel.app/healthz` → `{"ok":true,"storage":"blob","database":"turso"}`.
 
-### Variante Render
-Web Service Node (`npm install` / `npm start`) + un **Disk** monté par exemple sur `/var/data`, et la variable d'environnement `DATA_DIR=/var/data`.
+Ensuite, chaque `git push` sur `main` redéploie automatiquement. Les tables sont créées toutes seules au premier démarrage.
+
+En local, sans ces variables, l'application utilise `data/invitations.db` et `data/uploads/`.

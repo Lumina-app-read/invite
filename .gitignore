@@ -13,3 +13,7 @@ data/
 .env
 .env.*
 *.log
+
+# Copiés depuis node_modules au build (scripts/copy-assets.js)
+public/fonts/
+public/vendor/

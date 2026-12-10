@@ -1,6 +1,14 @@
-// Atelier d'invitations — serveur Express + SQLite intégré à Node (node:sqlite)
+// Atelier d'invitations — serveur Express
 // Chaque numéro de téléphone = un espace de travail séparé.
-// Lancement : npm start  →  http://localhost:3000
+//
+// Stockage :
+//   - En ligne (Vercel)  : base Turso (libSQL) + photos sur Vercel Blob
+//   - En local           : fichier SQLite data/invitations.db + photos dans data/uploads
+//
+// Variables d'environnement (en ligne) :
+//   TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, BLOB_READ_WRITE_TOKEN
+//
+// Lancement local : npm start → http://localhost:3000
 'use strict';
 
 const express = require('express');
@@ -8,93 +16,136 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const os = require('os');
-const { DatabaseSync } = require('node:sqlite');
+const { createClient } = require('@libsql/client');
 
 const PORT = Number(process.env.PORT) || 3000;
-// Dossier des données : volume persistant en production (Railway le fournit via
-// RAILWAY_VOLUME_MOUNT_PATH ; DATA_DIR permet de le forcer, ex. sur Render), ./data en local.
-const DATA_DIR = path.resolve(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(__dirname, 'data'));
-const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
+const ON_VERCEL = !!process.env.VERCEL;
 const SESSION_DAYS = 365;
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+const MAX_PHOTOS = 6;
+
+const DB_URL = process.env.TURSO_DATABASE_URL || process.env.LIBSQL_URL || '';
+const DB_TOKEN = process.env.TURSO_AUTH_TOKEN || process.env.LIBSQL_AUTH_TOKEN || undefined;
+const USE_BLOB = !!process.env.BLOB_READ_WRITE_TOKEN;
+
+const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
+const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 
 // ---------------------------------------------------------------------------
-// Base de données (fichier SQLite léger : data/invitations.db)
+// Base de données (libSQL : Turso en ligne, fichier SQLite en local)
 // ---------------------------------------------------------------------------
-const db = new DatabaseSync(path.join(DATA_DIR, 'invitations.db'));
-db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
-
-// Migration depuis la première version (un seul espace partagé, sans comptes) :
-// les anciennes tables n'avaient pas de compte associé, on repart de zéro.
-const hasColumn = (table, col) => db.prepare(`PRAGMA table_info(${table})`).all().some(c => c.name === col);
-const tableExists = t => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t);
-if (tableExists('photos') && !hasColumn('photos', 'account_id')) {
-  db.exec('DROP TABLE IF EXISTS photos; DROP TABLE IF EXISTS guests; DROP TABLE IF EXISTS settings;');
-  for (const f of fs.readdirSync(UPLOAD_DIR)) fs.rmSync(path.join(UPLOAD_DIR, f), { force: true, recursive: true });
+let db = null;
+let configError = null;
+if (DB_URL) {
+  db = createClient({ url: DB_URL, authToken: DB_TOKEN });
+} else if (ON_VERCEL) {
+  configError = 'Base de données non configurée : ajoutez TURSO_DATABASE_URL et TURSO_AUTH_TOKEN dans Vercel.';
+} else {
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  db = createClient({ url: `file:${path.join(DATA_DIR, 'invitations.db').replace(/\\/g, '/')}` });
 }
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS accounts (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    phone      TEXT NOT NULL UNIQUE,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    last_login TEXT
-  );
-  CREATE TABLE IF NOT EXISTS sessions (
-    token      TEXT PRIMARY KEY,
-    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-    expires_at TEXT NOT NULL
-  );
-  CREATE TABLE IF NOT EXISTS account_settings (
-    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-    key        TEXT NOT NULL,
-    value      TEXT NOT NULL,
-    PRIMARY KEY (account_id, key)
-  );
-  CREATE TABLE IF NOT EXISTS photos (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-    file       TEXT NOT NULL,
-    width      INTEGER,
-    height     INTEGER,
-    focus_x    REAL NOT NULL DEFAULT 50,
-    focus_y    REAL NOT NULL DEFAULT 30,
-    position   INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
-  );
-  CREATE TABLE IF NOT EXISTS guests (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
-    civility   TEXT NOT NULL DEFAULT 'Couple',
-    name       TEXT NOT NULL,
-    table_name TEXT,
-    seats      INTEGER,
-    phone      TEXT,
-    status     TEXT NOT NULL DEFAULT 'créée',
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-  );
-  CREATE INDEX IF NOT EXISTS idx_photos_account ON photos(account_id);
-  CREATE INDEX IF NOT EXISTS idx_guests_account ON guests(account_id);
-`);
-db.prepare("DELETE FROM sessions WHERE expires_at < datetime('now')").run();
+// Résultat libSQL → objets simples
+const rowsOf = rs => rs.rows.map(r => Object.fromEntries(rs.columns.map((c, i) => [c, r[i]])));
+const all = async (sql, ...args) => rowsOf(await db.execute({ sql, args }));
+const one = async (sql, ...args) => (await all(sql, ...args))[0];
+const run = (sql, ...args) => db.execute({ sql, args });
+
+async function migrate() {
+  await db.executeMultiple(`
+    CREATE TABLE IF NOT EXISTS accounts (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      phone      TEXT NOT NULL UNIQUE,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      last_login TEXT
+    );
+    CREATE TABLE IF NOT EXISTS sessions (
+      token      TEXT PRIMARY KEY,
+      account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      expires_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS account_settings (
+      account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      key        TEXT NOT NULL,
+      value      TEXT NOT NULL,
+      PRIMARY KEY (account_id, key)
+    );
+    CREATE TABLE IF NOT EXISTS photos (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      file       TEXT NOT NULL,
+      width      INTEGER,
+      height     INTEGER,
+      focus_x    REAL NOT NULL DEFAULT 50,
+      focus_y    REAL NOT NULL DEFAULT 30,
+      position   INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS guests (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      civility   TEXT NOT NULL DEFAULT 'Couple',
+      name       TEXT NOT NULL,
+      table_name TEXT,
+      seats      INTEGER,
+      phone      TEXT,
+      status     TEXT NOT NULL DEFAULT 'créée',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_photos_account ON photos(account_id);
+    CREATE INDEX IF NOT EXISTS idx_photos_file ON photos(file);
+    CREATE INDEX IF NOT EXISTS idx_guests_account ON guests(account_id);
+  `);
+  // Adresse de la photo sur Vercel Blob (colonne ajoutée après la première version)
+  const cols = await all('PRAGMA table_info(photos)');
+  if (!cols.some(c => c.name === 'blob_url')) await run('ALTER TABLE photos ADD COLUMN blob_url TEXT');
+  await run("DELETE FROM sessions WHERE expires_at < datetime('now')");
+}
+// Une seule migration par démarrage (ou démarrage à froid sur Vercel)
+const ready = db ? migrate().catch(err => { configError = `Base de données injoignable : ${err.message}`; console.error(err); }) : Promise.resolve();
 
 // --- Accès aux données, toujours limité au compte connecté -------------------
-const getSetting = (acc, key, fallback = null) => {
-  const row = db.prepare('SELECT value FROM account_settings WHERE account_id = ? AND key = ?').get(acc, key);
+async function getSetting(acc, key, fallback = null) {
+  const row = await one('SELECT value FROM account_settings WHERE account_id = ? AND key = ?', acc, key);
   if (!row) return fallback;
   try { return JSON.parse(row.value); } catch { return fallback; }
+}
+const setSetting = (acc, key, value) => run(
+  `INSERT INTO account_settings (account_id, key, value) VALUES (?, ?, ?)
+   ON CONFLICT(account_id, key) DO UPDATE SET value = excluded.value`, acc, key, JSON.stringify(value));
+
+const publicPhoto = p => {
+  const { blob_url, account_id, ...rest } = p; // l'adresse de stockage reste côté serveur
+  return { ...rest, url: `/uploads/${p.file}` };
 };
-const setSetting = (acc, key, value) => {
-  db.prepare(`INSERT INTO account_settings (account_id, key, value) VALUES (?, ?, ?)
-              ON CONFLICT(account_id, key) DO UPDATE SET value = excluded.value`)
-    .run(acc, key, JSON.stringify(value));
-};
-const listPhotos = acc => db.prepare('SELECT * FROM photos WHERE account_id = ? ORDER BY position, id').all(acc)
-  .map(p => ({ ...p, url: `/uploads/${p.file}` }));
-const listGuests = acc => db.prepare('SELECT * FROM guests WHERE account_id = ? ORDER BY id DESC').all(acc);
-const getGuest = (acc, id) => db.prepare('SELECT * FROM guests WHERE account_id = ? AND id = ?').get(acc, id);
-const getPhoto = (acc, id) => db.prepare('SELECT * FROM photos WHERE account_id = ? AND id = ?').get(acc, id);
+const listPhotos = async acc => (await all('SELECT * FROM photos WHERE account_id = ? ORDER BY position, id', acc)).map(publicPhoto);
+const listGuests = acc => all('SELECT * FROM guests WHERE account_id = ? ORDER BY id DESC', acc);
+const getGuest = (acc, id) => one('SELECT * FROM guests WHERE account_id = ? AND id = ?', acc, id);
+const getPhoto = (acc, id) => one('SELECT * FROM photos WHERE account_id = ? AND id = ?', acc, id);
+
+// --- Stockage des photos (Vercel Blob en ligne, disque en local) ----------------
+let blobModule = null;
+const blob = async () => (blobModule ||= await import('@vercel/blob'));
+
+async function storePhoto(file, buffer, contentType) {
+  if (USE_BLOB) {
+    const { put } = await blob();
+    const res = await put(`photos/${file}`, buffer, { access: 'public', contentType, addRandomSuffix: false });
+    return res.url;
+  }
+  if (ON_VERCEL) throw Object.assign(new Error('Stockage des photos non configuré : activez Vercel Blob sur le projet.'), { status: 503 });
+  fs.writeFileSync(path.join(UPLOAD_DIR, file), buffer);
+  return null;
+}
+async function removePhotos(photos) {
+  if (!photos.length) return;
+  const urls = photos.map(p => p.blob_url).filter(Boolean);
+  if (urls.length && USE_BLOB) {
+    const { del } = await blob();
+    await del(urls).catch(err => console.error('Suppression Blob :', err.message));
+  }
+  for (const p of photos) if (!p.blob_url) fs.rm(path.join(UPLOAD_DIR, path.basename(p.file)), { force: true }, () => {});
+}
 
 const CIVILITIES = ['Mr', 'Mme', 'Mlle', 'Couple', 'Famille', 'Dr', 'Pasteur', 'Autre'];
 const clean = (v, max = 200) => (v == null ? null : String(v).trim().slice(0, max) || null);
@@ -128,211 +179,229 @@ function readCookie(req, name) {
   return m ? decodeURIComponent(m.slice(name.length + 1)) : null;
 }
 function setSessionCookie(req, res, token, maxAgeSec) {
-  const secure = req.secure ? '; Secure' : ''; // HTTPS en production (derrière le proxy de l'hébergeur)
+  const secure = req.secure ? '; Secure' : ''; // HTTPS en production
   res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${secure}`);
 }
-function currentAccount(req) {
+async function currentAccount(req) {
   const token = readCookie(req, COOKIE);
   if (!token) return null;
-  return db.prepare(`SELECT a.* FROM sessions s JOIN accounts a ON a.id = s.account_id
-                     WHERE s.token = ? AND s.expires_at > datetime('now')`).get(token) || null;
+  return (await one(`SELECT a.* FROM sessions s JOIN accounts a ON a.id = s.account_id
+                     WHERE s.token = ? AND s.expires_at > datetime('now')`, token)) || null;
 }
-function requireAccount(req, res, next) {
-  const acc = currentAccount(req);
-  if (!acc) return res.status(401).json({ error: 'Connexion requise' });
-  req.acc = acc.id;
-  req.account = acc;
-  next();
-}
+
+// Les erreurs des routes async remontent au gestionnaire d'erreurs
+const h = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 // ---------------------------------------------------------------------------
 // Application
 // ---------------------------------------------------------------------------
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', 1); // Railway / Render terminent le HTTPS devant l'application
+app.set('trust proxy', 1); // l'hébergeur termine le HTTPS devant l'application
 
-// Vérification de santé pour l'hébergeur
-app.get('/healthz', (_req, res) => {
-  db.prepare('SELECT 1').get();
-  res.json({ ok: true });
-});
-app.use(express.json({ limit: '1mb' }));
-
-// Fichiers statiques : page, uploads (noms aléatoires), polices et librairies d'export
+// Fichiers statiques (en ligne, Vercel les sert directement depuis public/)
 app.use(express.static(path.join(__dirname, 'public')));
-app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '1d' }));
-app.use('/fonts', express.static(path.join(__dirname, 'node_modules', '@fontsource'), { maxAge: '7d' }));
-app.get('/vendor/modern-screenshot.js', (_req, res) =>
-  res.sendFile(path.join(__dirname, 'node_modules', 'modern-screenshot', 'dist', 'index.js')));
-app.get('/vendor/jspdf.js', (_req, res) =>
-  res.sendFile(path.join(__dirname, 'node_modules', 'jspdf', 'dist', 'jspdf.umd.min.js')));
+
+// Base prête (et configurée) avant toute requête dynamique
+app.use(h(async (req, res, next) => {
+  await ready;
+  if (configError) return res.status(503).json({ error: configError });
+  next();
+}));
+
+app.get('/healthz', h(async (_req, res) => {
+  await run('SELECT 1');
+  res.json({ ok: true, storage: USE_BLOB ? 'blob' : 'disk', database: DB_URL ? 'turso' : 'file' });
+}));
+
+// Photos : servies depuis notre propre domaine (nécessaire pour l'export image/PDF)
+app.get('/uploads/:file', h(async (req, res) => {
+  const file = path.basename(req.params.file);
+  const photo = await one('SELECT blob_url FROM photos WHERE file = ?', file);
+  if (photo && photo.blob_url) {
+    const r = await fetch(photo.blob_url);
+    if (!r.ok) return res.sendStatus(404);
+    res.set('Content-Type', r.headers.get('content-type') || 'image/jpeg');
+    res.set('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
+    return res.send(Buffer.from(await r.arrayBuffer()));
+  }
+  if (!ON_VERCEL) {
+    const p = path.join(UPLOAD_DIR, file);
+    if (fs.existsSync(p)) return res.sendFile(p, { maxAge: '365d', immutable: true });
+  }
+  res.sendStatus(404);
+}));
+
+app.use('/api', express.json({ limit: '1mb' }));
 
 // --- Connexion par numéro ------------------------------------------------------
-app.post('/api/login', (req, res) => {
+app.post('/api/login', h(async (req, res) => {
   const phone = normalizePhone(req.body && req.body.phone);
   if (!phone) return res.status(400).json({ error: 'Numéro de téléphone invalide' });
-  let acc = db.prepare('SELECT * FROM accounts WHERE phone = ?').get(phone);
-  const isNew = !acc;
-  if (isNew) {
-    const info = db.prepare('INSERT INTO accounts (phone) VALUES (?)').run(phone);
-    acc = { id: Number(info.lastInsertRowid), phone };
-  }
-  db.prepare("UPDATE accounts SET last_login = datetime('now') WHERE id = ?").run(acc.id);
+  await run('INSERT INTO accounts (phone) VALUES (?) ON CONFLICT(phone) DO NOTHING', phone);
+  const acc = await one('SELECT * FROM accounts WHERE phone = ?', phone);
+  await run("UPDATE accounts SET last_login = datetime('now') WHERE id = ?", acc.id);
   const token = crypto.randomBytes(24).toString('hex');
-  db.prepare(`INSERT INTO sessions (token, account_id, expires_at) VALUES (?, ?, datetime('now', '+${SESSION_DAYS} days'))`)
-    .run(token, acc.id);
+  await run(`INSERT INTO sessions (token, account_id, expires_at) VALUES (?, ?, datetime('now', '+${SESSION_DAYS} days'))`, token, acc.id);
   setSessionCookie(req, res, token, SESSION_DAYS * 86400);
-  res.json({ phone, isNew });
-});
+  res.json({ phone });
+}));
 
-app.post('/api/logout', (req, res) => {
+app.post('/api/logout', h(async (req, res) => {
   const token = readCookie(req, COOKIE);
-  if (token) db.prepare('DELETE FROM sessions WHERE token = ?').run(token);
+  if (token) await run('DELETE FROM sessions WHERE token = ?', token);
   setSessionCookie(req, res, '', 0);
   res.json({ ok: true });
-});
+}));
 
 // Tout le reste de l'API exige un compte connecté
-app.use('/api', requireAccount);
+app.use('/api', h(async (req, res, next) => {
+  const acc = await currentAccount(req);
+  if (!acc) return res.status(401).json({ error: 'Connexion requise' });
+  req.acc = acc.id;
+  req.account = acc;
+  next();
+}));
 
 // --- État complet du compte ----------------------------------------------------
-app.get('/api/state', (req, res) => {
-  res.json({
-    account: { phone: req.account.phone },
-    event: getSetting(req.acc, 'event', null),
-    template: getSetting(req.acc, 'template', 'chocolat'),
-    photos: listPhotos(req.acc),
-    guests: listGuests(req.acc),
-  });
-});
+app.get('/api/state', h(async (req, res) => {
+  const [event, template, photos, guests] = await Promise.all([
+    getSetting(req.acc, 'event', null),
+    getSetting(req.acc, 'template', 'chocolat'),
+    listPhotos(req.acc),
+    listGuests(req.acc),
+  ]);
+  res.json({ account: { phone: req.account.phone }, event, template, photos, guests });
+}));
 
 // --- Informations de l'événement -------------------------------------------
-app.put('/api/event', (req, res) => {
+app.put('/api/event', h(async (req, res) => {
   const event = req.body && req.body.event;
   if (!event || typeof event !== 'object') return res.status(400).json({ error: 'Données invalides' });
-  setSetting(req.acc, 'event', event);
+  await setSetting(req.acc, 'event', event);
   res.json({ ok: true, savedAt: new Date().toISOString() });
-});
+}));
 
-app.put('/api/template', (req, res) => {
+app.put('/api/template', h(async (req, res) => {
   const template = clean(req.body && req.body.template, 40);
   if (!template) return res.status(400).json({ error: 'Modèle invalide' });
-  setSetting(req.acc, 'template', template);
+  await setSetting(req.acc, 'template', template);
   res.json({ ok: true });
-});
+}));
 
 // --- Photos (envoyées déjà redimensionnées en JPEG par le navigateur) ----------
-app.post('/api/photos', express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '15mb' }), (req, res) => {
+app.post('/api/photos', express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '4mb' }), h(async (req, res) => {
   if (!Buffer.isBuffer(req.body) || req.body.length === 0) return res.status(400).json({ error: 'Image manquante' });
-  const count = db.prepare('SELECT COUNT(*) AS n FROM photos WHERE account_id = ?').get(req.acc).n;
-  if (count >= 6) return res.status(400).json({ error: '6 photos maximum' });
-  const ext = { 'image/png': 'png', 'image/webp': 'webp' }[req.headers['content-type']] || 'jpg';
+  const { n } = await one('SELECT COUNT(*) AS n FROM photos WHERE account_id = ?', req.acc);
+  if (n >= MAX_PHOTOS) return res.status(400).json({ error: `${MAX_PHOTOS} photos maximum` });
+  const type = req.headers['content-type'];
+  const ext = { 'image/png': 'png', 'image/webp': 'webp' }[type] || 'jpg';
   const file = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}.${ext}`;
-  fs.writeFileSync(path.join(UPLOAD_DIR, file), req.body);
+  const blobUrl = await storePhoto(file, req.body, type);
   const width = Number.parseInt(req.query.w, 10) || null;
   const height = Number.parseInt(req.query.h, 10) || null;
-  const max = db.prepare('SELECT COALESCE(MAX(position), -1) AS m FROM photos WHERE account_id = ?').get(req.acc).m;
-  const info = db.prepare('INSERT INTO photos (account_id, file, width, height, position) VALUES (?, ?, ?, ?, ?)')
-    .run(req.acc, file, width, height, max + 1);
-  res.json(listPhotos(req.acc).find(p => p.id === Number(info.lastInsertRowid)));
-});
+  const { m } = await one('SELECT COALESCE(MAX(position), -1) AS m FROM photos WHERE account_id = ?', req.acc);
+  const info = await run('INSERT INTO photos (account_id, file, blob_url, width, height, position) VALUES (?, ?, ?, ?, ?, ?)',
+    req.acc, file, blobUrl, width, height, m + 1);
+  res.json(publicPhoto(await getPhoto(req.acc, Number(info.lastInsertRowid))));
+}));
 
-app.patch('/api/photos/:id', (req, res) => {
+app.patch('/api/photos/:id', h(async (req, res) => {
   const fx = Math.max(0, Math.min(100, Number(req.body.focus_x)));
   const fy = Math.max(0, Math.min(100, Number(req.body.focus_y)));
   if (!Number.isFinite(fx) || !Number.isFinite(fy)) return res.status(400).json({ error: 'Point invalide' });
-  db.prepare('UPDATE photos SET focus_x = ?, focus_y = ? WHERE id = ? AND account_id = ?').run(fx, fy, req.params.id, req.acc);
+  await run('UPDATE photos SET focus_x = ?, focus_y = ? WHERE id = ? AND account_id = ?', fx, fy, Number(req.params.id), req.acc);
   res.json({ ok: true });
-});
+}));
 
-app.put('/api/photos/order', (req, res) => {
+app.put('/api/photos/order', h(async (req, res) => {
   const ids = Array.isArray(req.body.ids) ? req.body.ids : [];
-  const stmt = db.prepare('UPDATE photos SET position = ? WHERE id = ? AND account_id = ?');
-  ids.forEach((id, i) => stmt.run(i, Number(id), req.acc));
-  res.json(listPhotos(req.acc));
-});
+  await db.batch(ids.map((id, i) => ({
+    sql: 'UPDATE photos SET position = ? WHERE id = ? AND account_id = ?', args: [i, Number(id), req.acc],
+  })), 'write');
+  res.json(await listPhotos(req.acc));
+}));
 
-app.delete('/api/photos/:id', (req, res) => {
-  const photo = getPhoto(req.acc, req.params.id);
+app.delete('/api/photos/:id', h(async (req, res) => {
+  const photo = await getPhoto(req.acc, Number(req.params.id));
   if (photo) {
-    db.prepare('DELETE FROM photos WHERE id = ?').run(photo.id);
-    fs.rm(path.join(UPLOAD_DIR, path.basename(photo.file)), { force: true }, () => {});
+    await run('DELETE FROM photos WHERE id = ?', photo.id);
+    await removePhotos([photo]);
   }
   res.json({ ok: true });
-});
+}));
 
 // --- Invités -----------------------------------------------------------------
-const insertGuest = (acc, g) => db.prepare(
-  'INSERT INTO guests (account_id, civility, name, table_name, seats, phone) VALUES (?, ?, ?, ?, ?, ?)')
-  .run(acc, g.civility, g.name, g.table_name, g.seats, g.phone);
+const insertGuestStmt = (acc, g) => ({
+  sql: 'INSERT INTO guests (account_id, civility, name, table_name, seats, phone) VALUES (?, ?, ?, ?, ?, ?)',
+  args: [acc, g.civility, g.name, g.table_name, g.seats, g.phone],
+});
 
-app.post('/api/guests', (req, res) => {
+app.post('/api/guests', h(async (req, res) => {
   const g = normalizeGuest(req.body || {});
   if (!g.name) return res.status(400).json({ error: "Le nom de l'invité est obligatoire" });
-  const info = insertGuest(req.acc, g);
-  res.json(getGuest(req.acc, info.lastInsertRowid));
-});
+  const info = await db.execute(insertGuestStmt(req.acc, g));
+  res.json(await getGuest(req.acc, Number(info.lastInsertRowid)));
+}));
 
-app.post('/api/guests/bulk', (req, res) => {
+app.post('/api/guests/bulk', h(async (req, res) => {
   const list = Array.isArray(req.body.guests) ? req.body.guests.slice(0, 1000) : [];
-  let count = 0;
-  for (const raw of list) {
-    const g = normalizeGuest(raw);
-    if (!g.name) continue;
-    insertGuest(req.acc, g);
-    count++;
-  }
-  res.json({ count, guests: listGuests(req.acc) });
-});
+  const valid = list.map(normalizeGuest).filter(g => g.name);
+  if (valid.length) await db.batch(valid.map(g => insertGuestStmt(req.acc, g)), 'write');
+  res.json({ count: valid.length, guests: await listGuests(req.acc) });
+}));
 
-app.put('/api/guests/:id', (req, res) => {
-  const current = getGuest(req.acc, req.params.id);
+app.put('/api/guests/:id', h(async (req, res) => {
+  const current = await getGuest(req.acc, Number(req.params.id));
   if (!current) return res.status(404).json({ error: 'Invité introuvable' });
   const g = normalizeGuest({ ...current, ...req.body });
   if (!g.name) return res.status(400).json({ error: "Le nom de l'invité est obligatoire" });
   const status = ['créée', 'partagée'].includes(req.body.status) ? req.body.status : current.status;
-  db.prepare(`UPDATE guests SET civility = ?, name = ?, table_name = ?, seats = ?, phone = ?, status = ?,
-              updated_at = datetime('now') WHERE id = ? AND account_id = ?`)
-    .run(g.civility, g.name, g.table_name, g.seats, g.phone, status, current.id, req.acc);
-  res.json(getGuest(req.acc, current.id));
-});
+  await run(`UPDATE guests SET civility = ?, name = ?, table_name = ?, seats = ?, phone = ?, status = ?,
+             updated_at = datetime('now') WHERE id = ? AND account_id = ?`,
+    g.civility, g.name, g.table_name, g.seats, g.phone, status, current.id, req.acc);
+  res.json(await getGuest(req.acc, current.id));
+}));
 
-app.delete('/api/guests/:id', (req, res) => {
-  db.prepare('DELETE FROM guests WHERE id = ? AND account_id = ?').run(req.params.id, req.acc);
+app.delete('/api/guests/:id', h(async (req, res) => {
+  await run('DELETE FROM guests WHERE id = ? AND account_id = ?', Number(req.params.id), req.acc);
   res.json({ ok: true });
-});
+}));
 
 // --- Remise à zéro de l'espace du compte connecté -------------------------------
-app.post('/api/reset', (req, res) => {
-  for (const p of listPhotos(req.acc)) fs.rmSync(path.join(UPLOAD_DIR, path.basename(p.file)), { force: true });
-  db.prepare('DELETE FROM photos WHERE account_id = ?').run(req.acc);
-  db.prepare('DELETE FROM guests WHERE account_id = ?').run(req.acc);
-  db.prepare('DELETE FROM account_settings WHERE account_id = ?').run(req.acc);
+app.post('/api/reset', h(async (req, res) => {
+  const photos = await all('SELECT * FROM photos WHERE account_id = ?', req.acc);
+  await db.batch([
+    { sql: 'DELETE FROM photos WHERE account_id = ?', args: [req.acc] },
+    { sql: 'DELETE FROM guests WHERE account_id = ?', args: [req.acc] },
+    { sql: 'DELETE FROM account_settings WHERE account_id = ?', args: [req.acc] },
+  ], 'write');
+  await removePhotos(photos);
   res.json({ ok: true });
-});
+}));
 
 app.use((err, _req, res, _next) => {
   console.error(err);
-  res.status(err.status || 500).json({ error: err.type === 'entity.too.large' ? 'Fichier trop volumineux' : 'Erreur serveur' });
+  const msg = err.type === 'entity.too.large' ? 'Fichier trop volumineux'
+    : err.status === 503 ? err.message : 'Erreur serveur';
+  res.status(err.status || 500).json({ error: msg });
 });
 
-const server = app.listen(PORT, '0.0.0.0', () => {
-  const lan = Object.values(os.networkInterfaces()).flat()
-    .filter(i => i && i.family === 'IPv4' && !i.internal).map(i => `http://${i.address}:${PORT}`);
-  console.log(`\n  Atelier d'invitations prêt :  http://localhost:${PORT}`);
-  if (lan.length) console.log(`  Sur le réseau local :          ${lan.join('  ')}`);
-  console.log(`  Données :                      ${DATA_DIR}`);
-  console.log('');
-});
+module.exports = app;
 
-// Arrêt propre lors d'un redéploiement : on ferme la base avant de quitter
-function shutdown() {
-  server.close(() => {
-    try { db.close(); } catch { /* déjà fermée */ }
-    process.exit(0);
+// Démarrage local (sur Vercel, la plateforme appelle directement l'application exportée)
+if (require.main === module && !ON_VERCEL) {
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    const lan = Object.values(os.networkInterfaces()).flat()
+      .filter(i => i && i.family === 'IPv4' && !i.internal).map(i => `http://${i.address}:${PORT}`);
+    console.log(`\n  Atelier d'invitations prêt :  http://localhost:${PORT}`);
+    if (lan.length) console.log(`  Sur le réseau local :          ${lan.join('  ')}`);
+    console.log(`  Base : ${DB_URL ? 'Turso' : path.join(DATA_DIR, 'invitations.db')} · Photos : ${USE_BLOB ? 'Vercel Blob' : UPLOAD_DIR}\n`);
   });
-  setTimeout(() => process.exit(0), 5000).unref();
+  const shutdown = () => {
+    server.close(() => { try { db && db.close(); } catch { /* déjà fermée */ } process.exit(0); });
+    setTimeout(() => process.exit(0), 5000).unref();
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
-process.on('SIGTERM', shutdown);
-process.on('SIGINT', shutdown);

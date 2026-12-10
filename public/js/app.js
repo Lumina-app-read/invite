@@ -763,7 +763,12 @@
       return;
     }
     if (res.status === 401) return showLogin();
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      document.body.classList.add('logged-out');
+      toast(data.error || `Erreur serveur (${res.status})`, 'error', 60000);
+      return;
+    }
     state.phone = data.account.phone;
     $('#login').hidden = true;
     $('#app').hidden = false;
