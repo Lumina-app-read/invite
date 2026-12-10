@@ -37,3 +37,17 @@ Les formats `0812345678`, `+243 81 234 5678` et `00243…` désignent le même c
 - **Sur ordinateur** : le fichier est téléchargé, puis WhatsApp (Web ou appli) s'ouvre avec le message pré-rempli, directement sur la conversation de l'invité si son numéro est renseigné ; il reste à joindre le fichier (📎).
 - Les numéros locaux commençant par 0 sont convertis avec l'indicatif de la RDC (+243).
 - Le partage direct du fichier sur téléphone exige HTTPS (ou localhost). Via l'adresse réseau local en `http://`, l'application bascule sur le mode « téléchargement + ouverture de WhatsApp ».
+
+## Déploiement sur Railway
+
+1. Sur [railway.com](https://railway.com) : **New Project → Deploy from GitHub repo →** choisir `Lumina-app-read/invite`.
+2. Dans le service créé : **clic droit → Attach Volume** (ou `Ctrl/Cmd + K` → *Volume*), point de montage **`/data`**.
+   L'application détecte le volume automatiquement (`RAILWAY_VOLUME_MOUNT_PATH`) : base SQLite et photos y sont stockées et survivent aux redéploiements.
+3. **Settings → Networking → Generate Domain** pour obtenir l'adresse publique en HTTPS.
+4. Chaque `git push` sur `main` redéploie automatiquement.
+
+Configuration incluse : `railway.json` (commande de démarrage, vérification de santé `/healthz`, redémarrage en cas d'échec) et `.node-version` (Node 22).
+Garder **une seule instance** (pas de réplicas) : la base SQLite est un fichier sur le volume.
+
+### Variante Render
+Web Service Node (`npm install` / `npm start`) + un **Disk** monté par exemple sur `/var/data`, et la variable d'environnement `DATA_DIR=/var/data`.

@@ -11,7 +11,9 @@ const os = require('os');
 const { DatabaseSync } = require('node:sqlite');
 
 const PORT = Number(process.env.PORT) || 3000;
-const DATA_DIR = path.join(__dirname, 'data');
+// Dossier des données : volume persistant en production (Railway le fournit via
+// RAILWAY_VOLUME_MOUNT_PATH ; DATA_DIR permet de le forcer, ex. sur Render), ./data en local.
+const DATA_DIR = path.resolve(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(__dirname, 'data'));
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const SESSION_DAYS = 365;
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -125,8 +127,9 @@ function readCookie(req, name) {
   const m = (req.headers.cookie || '').split(';').map(s => s.trim()).find(s => s.startsWith(`${name}=`));
   return m ? decodeURIComponent(m.slice(name.length + 1)) : null;
 }
-function setSessionCookie(res, token, maxAgeSec) {
-  res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}`);
+function setSessionCookie(req, res, token, maxAgeSec) {
+  const secure = req.secure ? '; Secure' : ''; // HTTPS en production (derrière le proxy de l'hébergeur)
+  res.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${secure}`);
 }
 function currentAccount(req) {
   const token = readCookie(req, COOKIE);
@@ -147,6 +150,13 @@ function requireAccount(req, res, next) {
 // ---------------------------------------------------------------------------
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1); // Railway / Render terminent le HTTPS devant l'application
+
+// Vérification de santé pour l'hébergeur
+app.get('/healthz', (_req, res) => {
+  db.prepare('SELECT 1').get();
+  res.json({ ok: true });
+});
 app.use(express.json({ limit: '1mb' }));
 
 // Fichiers statiques : page, uploads (noms aléatoires), polices et librairies d'export
@@ -172,14 +182,14 @@ app.post('/api/login', (req, res) => {
   const token = crypto.randomBytes(24).toString('hex');
   db.prepare(`INSERT INTO sessions (token, account_id, expires_at) VALUES (?, ?, datetime('now', '+${SESSION_DAYS} days'))`)
     .run(token, acc.id);
-  setSessionCookie(res, token, SESSION_DAYS * 86400);
+  setSessionCookie(req, res, token, SESSION_DAYS * 86400);
   res.json({ phone, isNew });
 });
 
 app.post('/api/logout', (req, res) => {
   const token = readCookie(req, COOKIE);
   if (token) db.prepare('DELETE FROM sessions WHERE token = ?').run(token);
-  setSessionCookie(res, '', 0);
+  setSessionCookie(req, res, '', 0);
   res.json({ ok: true });
 });
 
@@ -307,10 +317,22 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).json({ error: err.type === 'entity.too.large' ? 'Fichier trop volumineux' : 'Erreur serveur' });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   const lan = Object.values(os.networkInterfaces()).flat()
     .filter(i => i && i.family === 'IPv4' && !i.internal).map(i => `http://${i.address}:${PORT}`);
   console.log(`\n  Atelier d'invitations prêt :  http://localhost:${PORT}`);
   if (lan.length) console.log(`  Sur le réseau local :          ${lan.join('  ')}`);
+  console.log(`  Données :                      ${DATA_DIR}`);
   console.log('');
 });
+
+// Arrêt propre lors d'un redéploiement : on ferme la base avant de quitter
+function shutdown() {
+  server.close(() => {
+    try { db.close(); } catch { /* déjà fermée */ }
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(0), 5000).unref();
+}
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
