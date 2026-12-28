@@ -11,8 +11,10 @@
   const MAX_ZOOM = 4;
   const MAX_SIDE = 2600; // au-delà, la mémoire des téléphones souffre sans gain visible
 
+  const MODELS = A.MODELS.filter(m => !m.only || m.only === KIND);
+
   const state = {
-    kind: KIND, format: '4:5', template: 'classique', photos: [],
+    kind: KIND, format: '4:5', template: MODELS[0].id, palette: 'auto', photos: [],
     data: { name1: '', name2: '', date: '', time: '', place: '', text: '' },
   };
   const canvas = $('#canvas');
@@ -37,7 +39,7 @@
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     return A.render(ctx, opts);
   }
-  let frame = 0, thumbTimer = 0;
+  let frame = 0, thumbTimer = 0, thumbRun = 0;
   function changed() {
     revision++;
     if (!ready) return;
@@ -49,18 +51,28 @@
     slots = paint(canvas, state);
     $$('.crop').forEach((el, i) => drawCrop($('canvas', el), i));
   }
+  // Vignettes : une par image affichée et avec des photos réduites, pour ne pas figer la saisie
   function drawModels() {
-    $$('#models button').forEach(b => paint($('canvas', b), { ...state, template: b.dataset.id }, 0.3));
+    const run = ++thumbRun, buttons = $$('#models button');
+    const photos = state.photos.map(p => ({ ...p, img: p.small }));
+    (function next() {
+      const b = buttons.shift();
+      if (!b || run !== thumbRun) return;
+      paint($('canvas', b), { ...state, photos, template: b.dataset.id }, 0.28);
+      requestAnimationFrame(next);
+    })();
   }
 
   // --- Format et modèle -----------------------------------------------------------------
   function buildChoices() {
     $('#formats').innerHTML = Object.entries(A.FORMATS).map(([id, f]) =>
       `<button type="button" data-id="${id}"><i style="aspect-ratio:${f.w}/${f.h}"></i>${f.name} ${id}<small>${f.w}×${f.h}</small></button>`).join('');
-    const models = $('#models');
-    if (models) models.innerHTML = A.TEMPLATES.map(t => `<button type="button" data-id="${t.id}"><canvas></canvas>${t.name}</button>`).join('');
-    for (const [box, key] of [[$('#formats'), 'format'], [models, 'template']]) {
-      if (!box) continue;
+    const models = $('#models'), palettes = $('#palettes');
+    models.innerHTML = MODELS.map(t => `<button type="button" data-id="${t.id}"><canvas></canvas>${t.name}</button>`).join('');
+    const dots = p => [p.main, p.metal, p.petal2, p.paper].map(c => `<i style="background:${c}"></i>`).join('');
+    palettes.innerHTML = `<button type="button" data-id="auto"><span id="autoDots"></span>Du modèle</button>${
+      A.PALETTES.map(p => `<button type="button" data-id="${p.id}"><span>${dots(p)}</span>${p.name}</button>`).join('')}`;
+    for (const [box, key] of [[$('#formats'), 'format'], [models, 'template'], [palettes, 'palette']]) {
       box.addEventListener('click', e => {
         const b = e.target.closest('button');
         if (!b) return;
@@ -69,15 +81,21 @@
         changed();
       });
     }
+    syncChoices = () => {
+      markChoices();
+      $('#autoDots').innerHTML = dots(A.PALETTES.find(p => p.id === MODELS.find(m => m.id === state.template).palette));
+    };
     syncChoices();
   }
-  function syncChoices() {
+  let syncChoices;
+  function markChoices() {
     const mark = (sel, value) => $$(sel).forEach(b => {
       b.classList.toggle('on', b.dataset.id === value);
       b.setAttribute('aria-pressed', String(b.dataset.id === value));
     });
     mark('#formats button', state.format);
     mark('#models button', state.template);
+    mark('#palettes button', state.palette);
     const f = A.FORMATS[state.format];
     $('#sizeLabel').textContent = `${f.w} × ${f.h}`;
   }
@@ -96,7 +114,11 @@
       const ctx = c.getContext('2d');
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(im, 0, 0, c.width, c.height);
-      return { img: c, w: c.width, h: c.height, cx: 0.5, cy: 0.42, zoom: 1 };
+      const small = document.createElement('canvas'), q = Math.min(1, 520 / Math.max(c.width, c.height));
+      small.width = Math.max(1, Math.round(c.width * q));
+      small.height = Math.max(1, Math.round(c.height * q));
+      small.getContext('2d').drawImage(c, 0, 0, small.width, small.height);
+      return { img: c, small, w: c.width, h: c.height, cx: 0.5, cy: 0.42, zoom: 1 };
     } finally {
       URL.revokeObjectURL(url);
     }

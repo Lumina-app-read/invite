@@ -29,12 +29,14 @@ Les formats `0812345678`, `+243 81 234 5678` et `00243…` désignent le même c
 ## Affiche et Save the date
 
 Accessibles depuis le menu (`/affiche.html` et `/save-the-date.html`), avec ou sans connexion :
-- **Affiche de mariage** : 1 à 3 photos, 3 modèles (classique, moderne, floral) ;
-- **Save the date** : 1 ou 2 photos, la mise en page s'adapte.
+- **Affiche de mariage** : 1 à 3 photos, 12 modèles ;
+- **Save the date** : 1 ou 2 photos, 13 modèles, la mise en page s'adapte.
+
+Chaque modèle a ses couleurs d'origine, remplaçables par l'une des 9 palettes.
 
 Formats 1:1, 4:5 et 9:16 (1080 px de large), export PNG et partage. Si un numéro est connecté, les prénoms, la date et le lieu de l'invitation sont repris.
 L'image est créée dans le navigateur : les photos ne sont ni envoyées ni enregistrées, et tout est perdu si l'on quitte la page avant de télécharger.
-Le dessin est dans `public/js/affiche-rendu.js`, l'interface dans `public/js/affiche.js`.
+Modèles et palettes : `public/js/affiche-modeles.js` (une entrée de `A.MODELS` ou `A.PALETTES` suffit pour en ajouter). Moteur de dessin : `public/js/affiche-rendu.js`. Interface : `public/js/affiche.js`.
 
 ## Données
 
