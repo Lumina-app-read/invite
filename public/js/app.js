@@ -97,19 +97,38 @@
     o[keys[keys.length - 1]] = value;
   }
 
-  const saveEvent = debounce(async () => {
+  let unsaved = false, saving = null;
+  function saveNow() {
+    unsaved = false;
+    const p = putEvent().finally(() => { if (saving === p) saving = null; });
+    return (saving = p);
+  }
+  async function putEvent() {
     try {
       await api('PUT', '/api/event', { event: state.event });
       setSaveStatus('Enregistré', true);
     } catch (e) {
       setSaveStatus('Erreur d\'enregistrement');
+      unsaved = true;
       toast(e.message, 'error');
     }
-  }, 600);
+  }
+  const saveEvent = debounce(() => { if (unsaved) return saveNow(); }, 600);
   function eventChanged() {
+    unsaved = true;
     setSaveStatus('Enregistrement…');
     saveEvent();
     schedulePreviews();
+  }
+
+  // Affiche et Save the date relisent l'événement : on enregistre la dernière saisie avant de quitter
+  function bindMenu() {
+    $$('.mainnav a').forEach(a => a.addEventListener('click', async e => {
+      if ((!unsaved && !saving) || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      await (unsaved ? saveNow() : saving);
+      if (!unsaved) location.href = a.href;
+    }));
   }
 
   function bindFields() {
@@ -808,6 +827,7 @@
     setSaveStatus(fresh ? 'Nouvel espace' : 'Données restaurées', true);
 
     bindAccount();
+    bindMenu();
     bindFields();
     renderProgramme(); bindProgramme();
     renderDress(); bindDress();
