@@ -1,0 +1,75 @@
+/* Pages « Affiche de mariage » et « Save the date » (complète app.css) */
+.studio a.brand { color: inherit; text-decoration: none; }
+.studio a.account-btn { text-decoration: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; overflow: hidden; }
+.dropzone { position: relative; }
+.dropzone:focus-within { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(162,89,59,.15); }
+.studio button:focus-visible, .studio a:focus-visible, .crop canvas:focus-visible { outline: 3px solid rgba(162,89,59,.55); outline-offset: 2px; }
+
+/* --- Format et modèle -------------------------------------------------------- */
+.formats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.models { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; }
+.palettes { display: flex; flex-wrap: wrap; gap: 8px; }
+.palettes button { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 6px 13px 6px 9px; background: #fff; border: 1px solid #d9cabc; border-radius: 30px; cursor: pointer; font-size: 13.5px; font-weight: 600; }
+.palettes button:hover { background: #fcf8f3; }
+.palettes button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: #fcf5ee; }
+.palettes span { display: flex; }
+.palettes i { width: 18px; height: 18px; margin-left: -5px; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(42,26,20,.14); }
+.palettes i:first-child { margin-left: 0; }
+.formats button, .models button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding: 12px 6px 10px; background: #fff; border: 1px solid #d9cabc; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.formats button:hover, .models button:hover { background: #fcf8f3; }
+.formats button.on, .models button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: #fcf5ee; }
+.formats i { display: block; width: 26px; margin-bottom: 6px; border: 2px solid var(--accent-2); border-radius: 4px; }
+.formats small { font-weight: 500; font-size: 12px; color: var(--muted); }
+.models button { padding: 8px 8px 10px; gap: 8px; justify-content: space-between; }
+.models canvas { display: block; max-width: 100%; height: auto; max-height: 190px; border-radius: 6px; margin: auto; }
+
+/* --- Cadrage des photos --------------------------------------------------------- */
+.crops { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 14px; }
+.crops:empty { display: none; }
+.crop { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fffaf5; min-width: 0; }
+.crop-frame { display: grid; place-items: center; height: 230px; }
+.crop canvas { display: block; max-width: 100%; border-radius: 6px; cursor: grab; touch-action: none; }
+.crop canvas:active { cursor: grabbing; }
+.crop-zoom { display: flex; align-items: center; gap: 10px; margin: 0; }
+.crop-zoom input { flex: 1; min-width: 0; margin: 0; padding: 0; height: 32px; border: 0; background: none; accent-color: var(--accent); }
+.crop-zoom input:focus { box-shadow: none; }
+.crop-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.crop-tools span { display: flex; gap: 6px; }
+.crop-tools .icon-btn { width: 40px; height: 40px; }
+.crop-tools .icon-btn:disabled { opacity: .35; cursor: default; }
+.prefilled { margin: 0 0 14px; padding: 9px 12px; border-radius: 9px; background: #f6ede3; font-size: 13px; }
+
+/* --- Aperçu ------------------------------------------------------------------------ */
+.stage { display: grid; place-items: center; width: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: default; }
+.stage canvas { display: block; max-width: 100%; max-height: min(680px, calc(100vh - 260px)); border-radius: 6px; box-shadow: 0 20px 50px rgba(42,26,20,.22); }
+#sizeLabel { letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.stage.zoomed { position: fixed; inset: 0; z-index: 90; background: rgba(30,18,14,.88); padding: 14px; cursor: zoom-out; }
+.stage.zoomed canvas { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); }
+
+@media (max-width: 1100px) {
+  /* L'aperçu reste visible en haut de l'écran pendant la saisie */
+  .studio .topbar { position: static; }
+  .studio .form-col { padding-bottom: 8px; }
+  .studio .split { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+  .studio .preview-col { display: contents; }
+  .studio .preview-head { display: none; }
+  .studio .stage { order: -1; position: sticky; top: 0; z-index: 40; width: auto; margin: -18px -14px 0; padding: 10px; background: var(--bg); border-bottom: 1px solid var(--line); cursor: zoom-in; }
+  .studio .stage canvas { max-height: 230px; box-shadow: 0 6px 18px rgba(42,26,20,.2); }
+  .studio .stage.zoomed { position: fixed; margin: 0; z-index: 90; background: rgba(30,18,14,.92); }
+  .studio .stage.zoomed canvas { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); }
+  .studio .form-col { order: 1; }
+  .studio .share-bar { order: 2; margin: 0; }
+}
+@media (max-width: 480px) {
+  .mainnav { gap: 0; padding: 0 6px; justify-content: space-around; }
+  .mainnav a { padding: 12px 8px 10px; font-size: 13.5px; }
+  .studio .share-bar > * { width: 100%; min-height: 48px; }
+  .crop-frame { padding: 0 28px; } /* marges libres pour faire défiler la page au doigt */
+  /* Une rangée à faire glisser : les photos et les textes restent à portée de pouce */
+  .models { display: flex; margin: 0 -14px; padding: 2px 14px 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 14px; }
+  .models button { flex: 0 0 122px; scroll-snap-align: start; font-size: 13px; padding: 6px 6px 8px; }
+}
+@media (max-height: 520px) and (max-width: 1100px) {
+  .studio .stage canvas { max-height: 130px; } /* clavier ouvert ou téléphone à l'horizontale */
+}

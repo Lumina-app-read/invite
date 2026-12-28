@@ -40,6 +40,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .topbar .btn-ghost { color: #f6ece4; border-color: rgba(246,236,228,.3); }
 .topbar .btn-ghost:hover { background: rgba(246,236,228,.1); }
 
+/* --- Menu principal --------------------------------------------------------- */
+.mainnav { display: flex; justify-content: center; gap: 6px; padding: 0 14px; background: var(--card); border-bottom: 1px solid var(--line); }
+.mainnav a { padding: 12px 16px 10px; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.mainnav a:hover { color: var(--ink); }
+.mainnav a.on { color: var(--accent); border-color: var(--accent); }
+
 /* --- Compte (numéro) ------------------------------------------------------- */
 .account { position: relative; }
 .account-btn { display: inline-flex; align-items: center; gap: 8px; background: rgba(246,236,228,.08); border: 1px solid rgba(246,236,228,.3); color: #f6ece4; padding: 6px 12px; border-radius: 30px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
@@ -53,7 +59,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 body.logged-out .stepper, body.logged-out .topbar-right { visibility: hidden; }
 
 /* --- Écran de connexion -------------------------------------------------------- */
-.login { min-height: calc(100vh - 64px); display: grid; place-items: center; padding: 30px 16px;
+.login { min-height: calc(100vh - 110px); display: grid; place-items: center; padding: 30px 16px;
   background: radial-gradient(ellipse 70% 50% at 50% 0%, #efe0d2 0%, rgba(239,224,210,0) 70%), var(--bg); }
 .login-card { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 20px 60px rgba(42,26,20,.12); padding: 34px 30px 28px; text-align: center; }
 .login-mark { width: 62px; height: 62px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--gold); color: var(--gold); font: 400 42px 'Great Vibes', cursive; }

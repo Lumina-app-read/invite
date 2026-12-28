@@ -26,6 +26,18 @@ Les formats `0812345678`, `+243 81 234 5678` et `00243…` désignent le même c
 2. **Le modèle** : 4 modèles (Chocolat Floral, Ivoire & Or, Émeraude Royale, Moderne Éditorial), déjà remplis avec vos informations.
 3. **Invités & envoi** : civilité (Mr, Mme, Mlle, Couple, Famille…), nom, table, nombre de places, WhatsApp de l'invité → aperçu instantané → **Télécharger** ou **Partager sur WhatsApp** en image (JPG) ou en PDF. Import d'une liste d'invités possible.
 
+## Affiche et Save the date
+
+Accessibles depuis le menu (`/affiche.html` et `/save-the-date.html`), avec ou sans connexion :
+- **Affiche de mariage** : 1 à 3 photos, 12 modèles ;
+- **Save the date** : 1 ou 2 photos, 13 modèles, la mise en page s'adapte.
+
+Chaque modèle a ses couleurs d'origine, remplaçables par l'une des 9 palettes.
+
+Formats 1:1, 4:5 et 9:16 (1080 px de large), export PNG et partage. Si un numéro est connecté, les prénoms, la date et le lieu de l'invitation sont repris.
+L'image est créée dans le navigateur : les photos ne sont ni envoyées ni enregistrées, et tout est perdu si l'on quitte la page avant de télécharger.
+Modèles et palettes : `public/js/affiche-modeles.js` (une entrée de `A.MODELS` ou `A.PALETTES` suffit pour en ajouter). Moteur de dessin : `public/js/affiche-rendu.js`. Interface : `public/js/affiche.js`.
+
 ## Données
 
 - En local : fichier SQLite `data/invitations.db` (comptes, sessions, mariages, invités) et photos dans `data/uploads/`.
